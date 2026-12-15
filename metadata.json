@@ -1,0 +1,6 @@
+{
+  "name": "ADOnAI Pixel FSM",
+  "description": "ADOnAI AMOLED-AOD Priority Pixel State Machine Suite & Registry Cockpit",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
