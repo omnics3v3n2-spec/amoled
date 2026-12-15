@@ -1,0 +1,500 @@
+{
+  "schema": "etch.ai-play-log/v1",
+  "authority": false,
+  "sessionId": "adonai-screensaver",
+  "exportedAt": "2026-12-11T23:19:40.402Z",
+  "stats": {
+    "totalEvents": 44,
+    "seatAPulses": 22,
+    "seatBPulses": 0,
+    "concordSeals": 22,
+    "snapfields": 0,
+    "avgDeltaMs": 102
+  },
+  "entries": [
+    {
+      "seq": 1,
+      "tMs": 1,
+      "iso": "2026-12-11T23:18:32.469Z",
+      "actor": "SAVER_SEAT_A",
+      "action": "ALIGN_PULSE",
+      "payload": {
+        "angleDeg": 90,
+        "channel": "E"
+      }
+    },
+    {
+      "seq": 2,
+      "tMs": 124,
+      "iso": "2026-12-11T23:18:32.592Z",
+      "actor": "SAVER_RESOLVER",
+      "action": "COUPLE_CONCORD",
+      "payload": {
+        "deltaMs": 117,
+        "selected": "E"
+      }
+    },
+    {
+      "seq": 3,
+      "tMs": 3203,
+      "iso": "2026-12-11T23:18:35.671Z",
+      "actor": "SAVER_SEAT_A",
+      "action": "ALIGN_PULSE",
+      "payload": {
+        "angleDeg": 180,
+        "channel": "S"
+      }
+    },
+    {
+      "seq": 4,
+      "tMs": 3310,
+      "iso": "2026-12-11T23:18:35.778Z",
+      "actor": "SAVER_RESOLVER",
+      "action": "COUPLE_CONCORD",
+      "payload": {
+        "deltaMs": 98,
+        "selected": "Z"
+      }
+    },
+    {
+      "seq": 5,
+      "tMs": 6401,
+      "iso": "2026-12-11T23:18:38.870Z",
+      "actor": "SAVER_SEAT_A",
+      "action": "ALIGN_PULSE",
+      "payload": {
+        "angleDeg": 270,
+        "channel": "W"
+      }
+    },
+    {
+      "seq": 6,
+      "tMs": 6503,
+      "iso": "2026-12-11T23:18:38.972Z",
+      "actor": "SAVER_RESOLVER",
+      "action": "COUPLE_CONCORD",
+      "payload": {
+        "deltaMs": 95,
+        "selected": "E"
+      }
+    },
+    {
+      "seq": 7,
+      "tMs": 9601,
+      "iso": "2026-12-11T23:18:42.070Z",
+      "actor": "SAVER_SEAT_A",
+      "action": "ALIGN_PULSE",
+      "payload": {
+        "angleDeg": 0,
+        "channel": "N"
+      }
+    },
+    {
+      "seq": 8,
+      "tMs": 9705,
+      "iso": "2026-12-11T23:18:42.173Z",
+      "actor": "SAVER_RESOLVER",
+      "action": "COUPLE_CONCORD",
+      "payload": {
+        "deltaMs": 99,
+        "selected": "S"
+      }
+    },
+    {
+      "seq": 9,
+      "tMs": 12802,
+      "iso": "2026-12-11T23:18:45.270Z",
+      "actor": "SAVER_SEAT_A",
+      "action": "ALIGN_PULSE",
+      "payload": {
+        "angleDeg": 90,
+        "channel": "E"
+      }
+    },
+    {
+      "seq": 10,
+      "tMs": 12902,
+      "iso": "2026-12-11T23:18:45.370Z",
+      "actor": "SAVER_RESOLVER",
+      "action": "COUPLE_CONCORD",
+      "payload": {
+        "deltaMs": 95,
+        "selected": "E"
+      }
+    },
+    {
+      "seq": 11,
+      "tMs": 16002,
+      "iso": "2026-12-11T23:18:48.470Z",
+      "actor": "SAVER_SEAT_A",
+      "action": "ALIGN_PULSE",
+      "payload": {
+        "angleDeg": 180,
+        "channel": "S"
+      }
+    },
+    {
+      "seq": 12,
+      "tMs": 16103,
+      "iso": "2026-12-11T23:18:48.572Z",
+      "actor": "SAVER_RESOLVER",
+      "action": "COUPLE_CONCORD",
+      "payload": {
+        "deltaMs": 96,
+        "selected": "Z"
+      }
+    },
+    {
+      "seq": 13,
+      "tMs": 19202,
+      "iso": "2026-12-11T23:18:51.670Z",
+      "actor": "SAVER_SEAT_A",
+      "action": "ALIGN_PULSE",
+      "payload": {
+        "angleDeg": 270,
+        "channel": "W"
+      }
+    },
+    {
+      "seq": 14,
+      "tMs": 19303,
+      "iso": "2026-12-11T23:18:51.772Z",
+      "actor": "SAVER_RESOLVER",
+      "action": "COUPLE_CONCORD",
+      "payload": {
+        "deltaMs": 96,
+        "selected": "S"
+      }
+    },
+    {
+      "seq": 15,
+      "tMs": 22401,
+      "iso": "2026-12-11T23:18:54.870Z",
+      "actor": "SAVER_SEAT_A",
+      "action": "ALIGN_PULSE",
+      "payload": {
+        "angleDeg": 0,
+        "channel": "N"
+      }
+    },
+    {
+      "seq": 16,
+      "tMs": 22513,
+      "iso": "2026-12-11T23:18:54.982Z",
+      "actor": "SAVER_RESOLVER",
+      "action": "COUPLE_CONCORD",
+      "payload": {
+        "deltaMs": 100,
+        "selected": "S"
+      }
+    },
+    {
+      "seq": 17,
+      "tMs": 25601,
+      "iso": "2026-12-11T23:18:58.070Z",
+      "actor": "SAVER_SEAT_A",
+      "action": "ALIGN_PULSE",
+      "payload": {
+        "angleDeg": 90,
+        "channel": "E"
+      }
+    },
+    {
+      "seq": 18,
+      "tMs": 25700,
+      "iso": "2026-12-11T23:18:58.168Z",
+      "actor": "SAVER_RESOLVER",
+      "action": "COUPLE_CONCORD",
+      "payload": {
+        "deltaMs": 95,
+        "selected": "S"
+      }
+    },
+    {
+      "seq": 19,
+      "tMs": 28801,
+      "iso": "2026-12-11T23:19:01.270Z",
+      "actor": "SAVER_SEAT_A",
+      "action": "ALIGN_PULSE",
+      "payload": {
+        "angleDeg": 180,
+        "channel": "S"
+      }
+    },
+    {
+      "seq": 20,
+      "tMs": 28901,
+      "iso": "2026-12-11T23:19:01.370Z",
+      "actor": "SAVER_RESOLVER",
+      "action": "COUPLE_CONCORD",
+      "payload": {
+        "deltaMs": 96,
+        "selected": "E"
+      }
+    },
+    {
+      "seq": 21,
+      "tMs": 32009,
+      "iso": "2026-12-11T23:19:04.477Z",
+      "actor": "SAVER_SEAT_A",
+      "action": "ALIGN_PULSE",
+      "payload": {
+        "angleDeg": 270,
+        "channel": "W"
+      }
+    },
+    {
+      "seq": 22,
+      "tMs": 32122,
+      "iso": "2026-12-11T23:19:04.590Z",
+      "actor": "SAVER_RESOLVER",
+      "action": "COUPLE_CONCORD",
+      "payload": {
+        "deltaMs": 102,
+        "selected": "E"
+      }
+    },
+    {
+      "seq": 23,
+      "tMs": 35201,
+      "iso": "2026-12-11T23:19:07.670Z",
+      "actor": "SAVER_SEAT_A",
+      "action": "ALIGN_PULSE",
+      "payload": {
+        "angleDeg": 0,
+        "channel": "N"
+      }
+    },
+    {
+      "seq": 24,
+      "tMs": 35312,
+      "iso": "2026-12-11T23:19:07.780Z",
+      "actor": "SAVER_RESOLVER",
+      "action": "COUPLE_CONCORD",
+      "payload": {
+        "deltaMs": 99,
+        "selected": "W"
+      }
+    },
+    {
+      "seq": 25,
+      "tMs": 38403,
+      "iso": "2026-12-11T23:19:10.871Z",
+      "actor": "SAVER_SEAT_A",
+      "action": "ALIGN_PULSE",
+      "payload": {
+        "angleDeg": 90,
+        "channel": "E"
+      }
+    },
+    {
+      "seq": 26,
+      "tMs": 38507,
+      "iso": "2026-12-11T23:19:10.975Z",
+      "actor": "SAVER_RESOLVER",
+      "action": "COUPLE_CONCORD",
+      "payload": {
+        "deltaMs": 100,
+        "selected": "N"
+      }
+    },
+    {
+      "seq": 27,
+      "tMs": 41601,
+      "iso": "2026-12-11T23:19:14.070Z",
+      "actor": "SAVER_SEAT_A",
+      "action": "ALIGN_PULSE",
+      "payload": {
+        "angleDeg": 180,
+        "channel": "S"
+      }
+    },
+    {
+      "seq": 28,
+      "tMs": 41708,
+      "iso": "2026-12-11T23:19:14.176Z",
+      "actor": "SAVER_RESOLVER",
+      "action": "COUPLE_CONCORD",
+      "payload": {
+        "deltaMs": 95,
+        "selected": "N"
+      }
+    },
+    {
+      "seq": 29,
+      "tMs": 44802,
+      "iso": "2026-12-11T23:19:17.270Z",
+      "actor": "SAVER_SEAT_A",
+      "action": "ALIGN_PULSE",
+      "payload": {
+        "angleDeg": 270,
+        "channel": "W"
+      }
+    },
+    {
+      "seq": 30,
+      "tMs": 44905,
+      "iso": "2026-12-11T23:19:17.373Z",
+      "actor": "SAVER_RESOLVER",
+      "action": "COUPLE_CONCORD",
+      "payload": {
+        "deltaMs": 99,
+        "selected": "E"
+      }
+    },
+    {
+      "seq": 31,
+      "tMs": 48002,
+      "iso": "2026-12-11T23:19:20.470Z",
+      "actor": "SAVER_SEAT_A",
+      "action": "ALIGN_PULSE",
+      "payload": {
+        "angleDeg": 0,
+        "channel": "N"
+      }
+    },
+    {
+      "seq": 32,
+      "tMs": 48103,
+      "iso": "2026-12-11T23:19:20.571Z",
+      "actor": "SAVER_RESOLVER",
+      "action": "COUPLE_CONCORD",
+      "payload": {
+        "deltaMs": 96,
+        "selected": "W"
+      }
+    },
+    {
+      "seq": 33,
+      "tMs": 51201,
+      "iso": "2026-12-11T23:19:23.670Z",
+      "actor": "SAVER_SEAT_A",
+      "action": "ALIGN_PULSE",
+      "payload": {
+        "angleDeg": 90,
+        "channel": "E"
+      }
+    },
+    {
+      "seq": 34,
+      "tMs": 51305,
+      "iso": "2026-12-11T23:19:23.773Z",
+      "actor": "SAVER_RESOLVER",
+      "action": "COUPLE_CONCORD",
+      "payload": {
+        "deltaMs": 99,
+        "selected": "E"
+      }
+    },
+    {
+      "seq": 35,
+      "tMs": 54402,
+      "iso": "2026-12-11T23:19:26.870Z",
+      "actor": "SAVER_SEAT_A",
+      "action": "ALIGN_PULSE",
+      "payload": {
+        "angleDeg": 180,
+        "channel": "S"
+      }
+    },
+    {
+      "seq": 36,
+      "tMs": 54503,
+      "iso": "2026-12-11T23:19:26.972Z",
+      "actor": "SAVER_RESOLVER",
+      "action": "COUPLE_CONCORD",
+      "payload": {
+        "deltaMs": 99,
+        "selected": "E"
+      }
+    },
+    {
+      "seq": 37,
+      "tMs": 57602,
+      "iso": "2026-12-11T23:19:30.070Z",
+      "actor": "SAVER_SEAT_A",
+      "action": "ALIGN_PULSE",
+      "payload": {
+        "angleDeg": 270,
+        "channel": "W"
+      }
+    },
+    {
+      "seq": 38,
+      "tMs": 57704,
+      "iso": "2026-12-11T23:19:30.172Z",
+      "actor": "SAVER_RESOLVER",
+      "action": "COUPLE_CONCORD",
+      "payload": {
+        "deltaMs": 96,
+        "selected": "E"
+      }
+    },
+    {
+      "seq": 39,
+      "tMs": 60802,
+      "iso": "2026-12-11T23:19:33.270Z",
+      "actor": "SAVER_SEAT_A",
+      "action": "ALIGN_PULSE",
+      "payload": {
+        "angleDeg": 0,
+        "channel": "N"
+      }
+    },
+    {
+      "seq": 40,
+      "tMs": 60902,
+      "iso": "2026-12-11T23:19:33.371Z",
+      "actor": "SAVER_RESOLVER",
+      "action": "COUPLE_CONCORD",
+      "payload": {
+        "deltaMs": 96,
+        "selected": "E"
+      }
+    },
+    {
+      "seq": 41,
+      "tMs": 64006,
+      "iso": "2026-12-11T23:19:36.475Z",
+      "actor": "SAVER_SEAT_A",
+      "action": "ALIGN_PULSE",
+      "payload": {
+        "angleDeg": 90,
+        "channel": "E"
+      }
+    },
+    {
+      "seq": 42,
+      "tMs": 64188,
+      "iso": "2026-12-11T23:19:36.657Z",
+      "actor": "SAVER_RESOLVER",
+      "action": "COUPLE_CONCORD",
+      "payload": {
+        "deltaMs": 178,
+        "selected": "Z"
+      }
+    },
+    {
+      "seq": 43,
+      "tMs": 67201,
+      "iso": "2026-12-11T23:19:39.670Z",
+      "actor": "SAVER_SEAT_A",
+      "action": "ALIGN_PULSE",
+      "payload": {
+        "angleDeg": 180,
+        "channel": "S"
+      }
+    },
+    {
+      "seq": 44,
+      "tMs": 67305,
+      "iso": "2026-12-11T23:19:39.773Z",
+      "actor": "SAVER_RESOLVER",
+      "action": "COUPLE_CONCORD",
+      "payload": {
+        "deltaMs": 95,
+        "selected": "N"
+      }
+    }
+  ]
+}

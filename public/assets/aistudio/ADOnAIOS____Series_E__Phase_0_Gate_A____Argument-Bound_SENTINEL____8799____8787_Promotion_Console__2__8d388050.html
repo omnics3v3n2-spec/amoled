@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ADOnAIOS // Series E (Phase 0 Gate A) — Argument-Bound SENTINEL &amp; :8799 → :8787 Promotion Console</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       BLACK-NOT-0 (#05070B) SUBSTRATE & SERIES E PHASE 0 DESIGN TOKENS
+       ========================================================================= */
+    :root {
+      --bg-floor: #05070B;
+      --bg-card: #0C111B;
+      --bg-elevated: #111827;
+      --bg-inset: #070A10;
+      --border-crisp: #1A2436;
+      --cyan-etch: #22D3EE;
+      --gold-fairchild: #F5B942;
+      --emerald-pass: #10B981;
+      --coral-reject: #F43F5E;
+      --ink: #F5F3EE;
+      --ink-muted: #94A3B8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-floor);
+      background-image:
+        radial-gradient(circle at 10% 2%, rgba(34, 211, 238, 0.065) 0%, transparent 38%),
+        radial-gradient(circle at 90% 4%, rgba(245, 185, 66, 0.065) 0%, transparent 40%),
+        radial-gradient(circle at 50% 98%, rgba(16, 185, 129, 0.045) 0%, transparent 44%);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-mono-sov {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .surface-panel {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-crisp);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    .surface-subcard {
+      background-color: #0E1522;
+      border: 1px solid var(--border-crisp);
+      transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .surface-subcard:hover {
+      border-color: rgba(34, 211, 238, 0.38);
+    }
+
+    .surface-inset {
+      background-color: var(--bg-inset);
+      border: 1px solid #151E2E;
+    }
+
+    /* 17-Bit Circular Latch LED Indicators */
+    .led-17 {
+      width: 14px;
+      height: 19px;
+      font-size: 9.5px;
+      line-height: 19px;
+      text-align: center;
+      border-radius: 3px;
+      border: 1px solid #1E2B40;
+      background-color: #070A10;
+      color: #475569;
+      transition: all 0.16s ease;
+      user-select: none;
+    }
+
+    .led-17.hot {
+      background: rgba(245, 185, 66, 0.22);
+      border-color: var(--gold-fairchild);
+      color: #FEF08A;
+      font-weight: 700;
+      box-shadow: 0 0 8px rgba(245, 185, 66, 0.45);
+    }
+
+    @media (max-width: 640px) {
+      .led-17 {
+        width: 11px;
+        height: 16px;
+        font-size: 8px;
+        line-height: 16px;
+      }
+    }
+
+    /* Switch Pill Styling */
+    .gate-switch {
+      border: 1px solid var(--border-crisp);
+      background-color: #080C14;
+      transition: all 0.16s ease;
+    }
+
+    .gate-switch.unlocked {
+      border-color: rgba(16, 185, 129, 0.6);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(12, 17, 27, 0.95) 100%);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.2);
+    }
+
+    /* Tool Tabs */
+    .tool-tab {
+      border: 1px solid var(--border-crisp);
+      background-color: #080C14;
+      color: var(--ink-muted);
+      transition: all 0.15s ease;
+    }
+
+    .tool-tab:hover {
+      border-color: rgba(34, 211, 238, 0.45);
+      color: var(--ink);
+    }
+
+    .tool-tab.active-patch {
+      background: rgba(34, 211, 238, 0.15);
+      border-color: var(--cyan-etch);
+      color: var(--cyan-etch);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.2);
+    }
+
+    .tool-tab.active-promote {
+      background: rgba(245, 185, 66, 0.16);
+      border-color: var(--gold-fairchild);
+      color: var(--gold-fairchild);
+      box-shadow: 0 0 14px rgba(245, 185, 66, 0.22);
+    }
+
+    .tool-tab.active-directive {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--emerald-pass);
+      color: var(--emerald-pass);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.22);
+    }
+
+    /* Flash Highlight Animation when a Ship Hull is Patched */
+    @keyframes hullPatchFlash {
+      0% {
+        border-color: #F5B942;
+        background-color: rgba(245, 185, 66, 0.28);
+        box-shadow: 0 0 22px rgba(245, 185, 66, 0.65);
+        transform: scale(1.015);
+      }
+      50% {
+        border-color: #10B981;
+        background-color: rgba(16, 185, 129, 0.18);
+      }
+      100% {
+        border-color: #1A2436;
+        background-color: #0E1522;
+        box-shadow: none;
+        transform: scale(1);
+      }
+    }
+
+    .hull-patched-flash {
+      animation: hullPatchFlash 1.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070A10;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1F2C42;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #22D3EE;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-cyan-500/30">
+
+  <!-- =========================================================================
+       TOP STATUS TELEMETRY BAR
+       ========================================================================= -->
+  <header class="sticky top-0 z-40 surface-panel border-t-0 border-x-0 backdrop-blur-md bg-opacity-95">
+    <div class="max-w-[1760px] mx-auto px-3 sm:px-5 py-2.5 flex flex-col gap-2.5">
+
+      <!-- Row 1: Title, Bridge Mode Badge, Plane Contract & Zerokey Wipe -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand Mark & Console Title -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl border-2 border-[#F5B942] bg-[#070A10] text-[#F5B942] font-mono-sov font-extrabold text-sm flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(245,185,66,0.28)]">
+            E0
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-sm sm:text-base md:text-lg font-extrabold tracking-tight text-[#F5F3EE] truncate">
+                ADOnAIOS // Series E (Phase 0 Gate A) — Argument-Bound SENTINEL &amp; :8799 → :8787 Promotion Console
+              </h1>
+            </div>
+            <p class="font-mono-sov text-[10.5px] text-slate-400 truncate mt-0.5">
+              feat/roadmap-phase0 · WebCrypto HMAC-SHA-256 + JCS SHA-256 · Black-Not-0 (#05070B / 0.050711) · YOURS: ADNAI-JNH-001
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Cluster: Bridge Mode Badge + Plane Contract + Zerokey Wipe -->
+        <div class="flex flex-wrap items-center gap-2 font-mono-sov text-[11px]">
+          <!-- 1. Bridge Mode Badge ([SIM:8799] -> [LIVE:8787]) -->
+          <div
+            id="bridge-mode-badge"
+            class="px-3 py-1 rounded-lg bg-cyan-950/85 border border-[#22D3EE]/60 text-[#22D3EE] font-extrabold flex items-center gap-2 transition-all duration-300"
+            title="Promotes to [LIVE:8787] only after a verified HF-00 + argument-bound promote_8787 commit"
+          >
+            <span id="bridge-mode-dot" class="w-2 h-2 rounded-full bg-[#22D3EE] animate-pulse"></span>
+            <span id="bridge-mode-text">[SIM:8799]</span>
+          </div>
+
+          <!-- 4. Plane Contract Badge -->
+          <div class="px-2.5 py-1 rounded-lg bg-emerald-950/70 border border-[#10B981]/45 text-[#10B981] font-semibold">
+            C1: 127.0.0.1 | C2: SQLite WAL | C3: null
+          </div>
+
+          <!-- Live 3.0 Hz GNT SAEC Clock -->
+          <div class="px-2.5 py-1 rounded-lg surface-inset text-slate-300 flex items-center gap-1.5">
+            <span id="saec-pulse-pip" class="w-1.5 h-1.5 rounded-full bg-[#F5B942]"></span>
+            <span id="saec-clock-label">SAEC #0 · 3.0Hz</span>
+          </div>
+
+          <!-- 5. Zerokey Wipe (0x00) Button -->
+          <button
+            type="button"
+            id="btn-zerokey-wipe"
+            class="px-3 py-1 rounded-lg bg-rose-950/75 hover:bg-rose-900/80 border border-[#F43F5E]/60 text-[#F43F5E] hover:text-white font-bold transition cursor-pointer"
+            title="Overwrites in-RAM HMAC signing key Uint8Array(32) with 0x00 bytes and emits zeroization receipt"
+          >
+            🔥 Zerokey Wipe (0x00)
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Explicit Gate Lock Switches + 17-Bit Rotational Latch LEDs -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#1A2436]">
+        <!-- 2. Two Explicit Fail-Closed Gate Lock Toggles + Quick Unlock Button -->
+        <div class="flex flex-wrap items-center gap-2 font-mono-sov text-[11px]">
+          <button
+            type="button"
+            id="toggle-enable-writes"
+            class="gate-switch px-2.5 py-1 rounded-lg flex items-center gap-2 cursor-pointer"
+            aria-pressed="false"
+          >
+            <span id="dot-enable-writes" class="w-2 h-2 rounded-full bg-[#F43F5E]"></span>
+            <span id="lbl-enable-writes" class="text-slate-300">ADONAIOS_MCP_ENABLE_WRITES=<strong class="text-[#F43F5E]">0</strong></span>
+          </button>
+
+          <button
+            type="button"
+            id="toggle-gate-a"
+            class="gate-switch px-2.5 py-1 rounded-lg flex items-center gap-2 cursor-pointer"
+            aria-pressed="false"
+          >
+            <span id="dot-gate-a" class="w-2 h-2 rounded-full bg-[#F43F5E]"></span>
+            <span id="lbl-gate-a" class="text-slate-300">ADONAIOS_PHASE0_GATE_A=<strong class="text-[#F43F5E]">LOCKED</strong></span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-quick-unlock-gate-a"
+            class="px-3 py-1 rounded-lg bg-[#F5B942] hover:brightness-110 text-[#05070B] font-extrabold shadow-[0_0_14px_rgba(245,185,66,0.28)] transition cursor-pointer"
+          >
+            🔓 Unlock Phase 0 Gate A
+          </button>
+        </div>
+
+        <!-- 3. 17-Bit Rotational Latch Display (0x1B6DB under 0x1FFFF) -->
+        <div class="flex flex-wrap items-center gap-2 font-mono-sov">
+          <span class="text-[10.5px] text-slate-400">
+            17-BIT LATCH (<span id="latch-hex-text" class="text-[#F5B942] font-bold">0x1B6DB</span> &amp; 0x1FFFF):
+          </span>
+          <div id="latch-17-strip" class="flex items-center gap-0.5" title="Left-rotates by 1 bit under 0x1FFFF on every committed WAL write"></div>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Status / Security Audit Banner (Zero alert() / confirm() usage) -->
+  <div id="audit-banner-wrap" class="max-w-[1760px] w-full mx-auto px-3 sm:px-5 pt-3" aria-live="polite">
+    <div id="audit-banner-box" class="surface-inset border-l-4 border-l-[#F5B942] rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono-sov text-xs">
+      <span id="audit-banner-msg" class="text-amber-100">
+        [FAIL-CLOSED DEFAULT] Phase 0 write surface starts LOCKED (ADONAIOS_MCP_ENABLE_WRITES=0). Try minting while locked, or click "Unlock Phase 0 Gate A" to ratify ADR-0001..0007.
+      </span>
+      <span id="zerokey-key-badge" class="px-2 py-0.5 rounded bg-emerald-950/80 border border-[#10B981]/40 text-[#10B981] text-[10.5px] font-bold">
+        ZEROKEY RAM: ACTIVE (32B)
+      </span>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       CORE 3-COLUMN RESPONSIVE GRID
+       ========================================================================= -->
+  <main class="max-w-[1760px] w-full mx-auto p-3 sm:p-5 flex-1 grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+
+    <!-- =======================================================================
+         COLUMN 1 (LEFT — 3 COLS): ADR-0001..0007 & HASHFRAME HF-00 PRE-GATE
+         ======================================================================= -->
+    <section class="xl:col-span-3 surface-panel rounded-2xl p-4 flex flex-col gap-4" aria-label="ADR Ratification and HASHFRAME HF-00 Pre-Gate">
+
+      <!-- ADR-0001 .. ADR-0007 Compact Checklist -->
+      <div class="flex flex-col gap-2.5">
+        <div class="flex items-center justify-between border-b border-[#1A2436] pb-2">
+          <div>
+            <span class="font-mono-sov text-[10px] text-[#F5B942] uppercase tracking-wider font-bold">Phase 0 Governance</span>
+            <h2 class="text-sm sm:text-base font-bold text-white">ADR-0001 .. ADR-0007 Ratification</h2>
+          </div>
+          <span id="adr-count-pill" class="px-2 py-0.5 rounded-full font-mono-sov text-[10.5px] font-bold bg-emerald-500/15 text-[#10B981] border border-[#10B981]/40">
+            7 / 7
+          </span>
+        </div>
+
+        <div id="adr-cards-list" class="flex flex-col gap-1.5 max-h-[295px] overflow-y-auto pr-0.5"></div>
+      </div>
+
+      <!-- Interactive 6-Stage HASHFRAME Fail-Fast Handoff Gate Runner -->
+      <div class="surface-inset rounded-xl p-3.5 flex flex-col gap-3 border border-[#22D3EE]/30">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="font-mono-sov text-[10px] text-[#22D3EE] uppercase font-bold">ADR-0007 Pre-Gate</span>
+            <h3 class="text-xs sm:text-sm font-bold text-white">6-Stage HASHFRAME Handoff Gate</h3>
+          </div>
+          <span id="hf-status-pill" class="px-2 py-0.5 rounded font-mono-sov text-[11px] font-extrabold bg-emerald-500/20 text-[#10B981] border border-[#10B981]/50">
+            HF-00
+          </span>
+        </div>
+
+        <!-- 6 Fail-Fast Stage Rows -->
+        <div id="hashframe-stages-list" class="flex flex-col gap-1 font-mono-sov text-[10.5px]"></div>
+
+        <!-- Computed WebCrypto SHA-256 Manifest Digest -->
+        <div class="rounded-lg bg-[#05070B] border border-[#1A2436] p-2 font-mono-sov text-[10px] flex flex-col gap-1">
+          <div class="flex items-center justify-between text-slate-400">
+            <span>MANIFEST.sha256 (WebCrypto)</span>
+            <button type="button" id="btn-sync-manifest-to-promote" class="text-[#22D3EE] hover:underline cursor-pointer">
+              Sync → promote_8787
+            </button>
+          </div>
+          <div id="hf-manifest-sha-box" class="text-[#10B981] break-all leading-snug">
+            computing...
+          </div>
+        </div>
+
+        <!-- HASHFRAME Runner & Failure Simulation Buttons -->
+        <div class="flex flex-col gap-1.5 font-mono-sov text-[11px]">
+          <button
+            type="button"
+            id="btn-run-hf00"
+            class="w-full py-2 px-3 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-[#10B981]/60 text-[#10B981] font-bold transition cursor-pointer"
+          >
+            ▶ Run Clean 6-Stage Gate (Emit HF-00)
+          </button>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              id="btn-sim-hf40"
+              class="py-1.5 px-2 rounded-lg surface-subcard hover:border-[#F43F5E] text-[#F43F5E] text-[10.5px] font-semibold cursor-pointer"
+              title="Simulate missing file fault (HF-40) to verify promote_8787 refuses non-HF-00 states"
+            >
+              ⚠ Sim HF-40 Missing
+            </button>
+            <button
+              type="button"
+              id="btn-sim-hf90"
+              class="py-1.5 px-2 rounded-lg surface-subcard hover:border-[#F5B942] text-[#F5B942] text-[10.5px] font-semibold cursor-pointer"
+              title="Simulate --repair flag refusal (HF-90) under read-only handoff boundary"
+            >
+              🚫 Sim HF-90 --repair
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =======================================================================
+         COLUMN 2 (CENTER — 5 COLS): ARGUMENT-BOUND SENTINEL MINTER & MUTATORS
+         ======================================================================= -->
+    <section class="xl:col-span-5 surface-panel rounded-2xl p-4 flex flex-col gap-4" aria-label="Argument-Bound SENTINEL Ticket Minter and Phase 0 Mutating Tools">
+
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#1A2436] pb-2.5">
+        <div>
+          <span class="font-mono-sov text-[10px] text-[#22D3EE] uppercase tracking-wider font-bold">Series E Mutating MCP Tools</span>
+          <h2 class="text-sm sm:text-base font-bold text-white">Argument-Bound SENTINEL Execution Desk</h2>
+        </div>
+        <span class="px-2 py-0.5 rounded font-mono-sov text-[10px] bg-slate-900 border border-[#1A2436] text-slate-300">
+          openWorldHint: false
+        </span>
+      </div>
+
+      <!-- Segmented 3-Tool Selector -->
+      <div class="grid grid-cols-3 gap-2 font-mono-sov text-xs" role="tablist">
+        <button type="button" id="tab-apply-patch" class="tool-tab active-patch py-2 px-2.5 rounded-xl font-bold cursor-pointer">
+          ① apply_patch
+        </button>
+        <button type="button" id="tab-promote-8787" class="tool-tab py-2 px-2.5 rounded-xl font-bold cursor-pointer">
+          ② promote_8787
+        </button>
+        <button type="button" id="tab-exec-directive" class="tool-tab py-2 px-2.5 rounded-xl font-bold cursor-pointer">
+          ③ exec_directive
+        </button>
+      </div>
+
+      <!-- TOOL FORM A: apply_patch -->
+      <div id="form-apply-patch" class="surface-inset rounded-xl p-3.5 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 font-mono-sov text-[10.5px]">
+          <span class="text-[#22D3EE] font-bold">Tool: apply_patch (RFC 6901 Atomic State &amp; WAL Mutator)</span>
+          <span class="text-slate-400">readOnlyHint: false · destructiveHint: false</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 font-mono-sov text-xs">
+          <!-- Decoupled Delta Channel -->
+          <label class="flex flex-col gap-1">
+            <span class="text-[10.5px] text-slate-400">Decoupled Channel (ADR-0002)</span>
+            <select id="patch-channel" class="rounded-lg bg-[#05070B] border border-[#1A2436] focus:border-[#22D3EE] focus:outline-none px-2.5 py-2 text-slate-100">
+              <option value="STATE_DELTA">STATE_DELTA</option>
+              <option value="SWARM3D_DELTA">SWARM3D_DELTA</option>
+              <option value="GATE_DELTA">GATE_DELTA</option>
+            </select>
+          </label>
+
+          <!-- Proposed Numeric Value -->
+          <label class="flex flex-col gap-1">
+            <span class="text-[10.5px] text-slate-400">proposed_value (0 → 0.050711 clamp)</span>
+            <div class="flex gap-1.5">
+              <input
+                type="number"
+                id="patch-value"
+                step="0.01"
+                value="0.97"
+                class="flex-1 min-w-0 rounded-lg bg-[#05070B] border border-[#1A2436] focus:border-[#22D3EE] focus:outline-none px-2.5 py-2 text-slate-100"
+              />
+              <button
+                type="button"
+                id="btn-set-zero-floor-test"
+                class="px-2 py-1 rounded-lg surface-subcard text-[#F5B942] text-[10.5px] font-bold cursor-pointer shrink-0"
+                title="Set proposed_value to 0 to demonstrate Black-Not-0 (0.050711) floor clamping"
+              >
+                0→Floor
+              </button>
+            </div>
+          </label>
+        </div>
+
+        <!-- RFC 6901 Target Pointer (11 Ships + /kite/thrust_n + /nullField/floor) -->
+        <label class="flex flex-col gap-1 font-mono-sov text-xs">
+          <span class="text-[10.5px] text-slate-400">Allowlisted RFC 6901 Pointer (/kite/*, /nullField/*)</span>
+          <select id="patch-pointer" class="rounded-lg bg-[#05070B] border border-[#1A2436] focus:border-[#22D3EE] focus:outline-none px-2.5 py-2 text-slate-100"></select>
+        </label>
+      </div>
+
+      <!-- TOOL FORM B: promote_8787 -->
+      <div id="form-promote-8787" class="hidden surface-inset rounded-xl p-3.5 flex-col gap-3 border border-[#F5B942]/35">
+        <div class="flex flex-wrap items-center justify-between gap-2 font-mono-sov text-[10.5px]">
+          <span class="text-[#F5B942] font-bold">Tool: promote_8787 ([SIM:8799] → [LIVE:8787] Cutover)</span>
+          <span class="text-rose-300">destructiveHint: true · Requires HF-00</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 font-mono-sov text-xs">
+          <label class="flex flex-col gap-1">
+            <span class="text-[10.5px] text-slate-400">hashframe_hf_code</span>
+            <input
+              type="text"
+              id="promote-hf-code"
+              readonly
+              value="HF-00"
+              class="rounded-lg bg-[#05070B] border border-[#1A2436] px-2.5 py-2 text-[#10B981] font-bold"
+            />
+          </label>
+          <label class="sm:col-span-2 flex flex-col gap-1">
+            <span class="text-[10.5px] text-slate-400">manifest_sha256 (64-char hex from Panel 1)</span>
+            <input
+              type="text"
+              id="promote-manifest-sha"
+              class="rounded-lg bg-[#05070B] border border-[#1A2436] focus:border-[#F5B942] focus:outline-none px-2.5 py-2 text-slate-200 text-[11px]"
+            />
+          </label>
+        </div>
+        <p class="font-mono-sov text-[10.5px] text-slate-400">
+          Tip: Simulate <code class="text-[#F43F5E]">HF-40</code> or <code class="text-[#F5B942]">HF-90</code> in Panel 1 to verify fail-closed promotion refusal.
+        </p>
+      </div>
+
+      <!-- TOOL FORM C: exec_directive -->
+      <div id="form-exec-directive" class="hidden surface-inset rounded-xl p-3.5 flex-col gap-3 border border-[#10B981]/35">
+        <div class="flex flex-wrap items-center justify-between gap-2 font-mono-sov text-[10.5px]">
+          <span class="text-[#10B981] font-bold">Tool: exec_directive (Allowlisted Fleet / Triad Maneuver)</span>
+          <span class="text-slate-400">Channel: SWARM3D_DELTA</span>
+        </div>
+
+        <label class="flex flex-col gap-1 font-mono-sov text-xs">
+          <span class="text-[10.5px] text-slate-400">Allowlisted Directive</span>
+          <select id="directive-name" class="rounded-lg bg-[#05070B] border border-[#1A2436] focus:border-[#10B981] focus:outline-none px-2.5 py-2 text-slate-100">
+            <option value="ORS_CONVERGE_WAVE">ORS_CONVERGE_WAVE (Boosts SWARM3D_DELTA fleet trust +0.02)</option>
+            <option value="ROTATE_LATCH_17">ROTATE_LATCH_17 (Extra circular shift + WAL seal)</option>
+            <option value="TULIP_TLOCK_SEAL">TULIP_TLOCK_SEAL (Locks SHP-01 TULIP carrier at 0.98)</option>
+          </select>
+        </label>
+
+        <label class="flex flex-col gap-1 font-mono-sov text-xs">
+          <span class="text-[10.5px] text-slate-400">Directive JSON Params (Bound into JCS args_sha256)</span>
+          <input
+            type="text"
+            id="directive-params"
+            value='{"sector":"alANS","dwell_saec":9}'
+            class="rounded-lg bg-[#05070B] border border-[#1A2436] focus:border-[#10B981] focus:outline-none px-2.5 py-2 text-slate-200"
+          />
+        </label>
+      </div>
+
+      <!-- Live JCS Canonical Envelope Preview -->
+      <div class="surface-inset rounded-xl p-3 font-mono-sov text-[10.5px] flex flex-col gap-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-slate-400 uppercase font-bold">Canonical JCS Binding Input (ADR-0004)</span>
+          <span id="live-jcs-sha-short" class="text-[#22D3EE] font-bold">args_sha256: —</span>
+        </div>
+        <pre id="jcs-preview-pre" class="rounded-lg bg-[#05070B] border border-[#1A2436] p-2 text-cyan-200 overflow-x-auto whitespace-pre-wrap break-all leading-relaxed"></pre>
+      </div>
+
+      <!-- Active Argument-Bound apv_* Ticket Display + 90-SAEC (30.0s) Countdown Progress Bar -->
+      <div class="surface-inset rounded-xl p-3.5 flex flex-col gap-2.5 border border-[#F5B942]/35">
+        <div class="flex flex-wrap items-center justify-between gap-2 font-mono-sov text-[11px]">
+          <span class="text-[#F5B942] font-bold">SENTINEL ARGUMENT-BOUND TICKET (90 SAEC / 30.0s TTL)</span>
+          <span id="ticket-ttl-badge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 text-[10.5px] font-bold">
+            NO ACTIVE TICKET
+          </span>
+        </div>
+
+        <!-- 30.0s TTL Progress Bar -->
+        <div class="w-full h-2 rounded-full bg-[#05070B] border border-[#1A2436] overflow-hidden">
+          <div id="ticket-ttl-bar" class="h-full bg-gradient-to-r from-[#10B981] via-[#22D3EE] to-[#F5B942] transition-all duration-150" style="width: 0%;"></div>
+        </div>
+
+        <pre id="active-ticket-json" class="rounded-lg bg-[#05070B] border border-[#1A2436] p-2.5 font-mono-sov text-[10.5px] text-slate-400 overflow-x-auto whitespace-pre-wrap break-all max-h-36 leading-relaxed">Mint an argument-bound apv_* ticket after unlocking Phase 0 Gate A.</pre>
+
+        <!-- Primary Mint & Commit Execution Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono-sov text-xs pt-0.5">
+          <button
+            type="button"
+            id="btn-mint-ticket"
+            class="py-2.5 px-3 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-[#22D3EE]/65 text-[#22D3EE] font-extrabold transition cursor-pointer"
+          >
+            🔑 Mint Valid apv_* Ticket
+          </button>
+
+          <button
+            type="button"
+            id="btn-commit-execution"
+            class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#10B981] to-[#059669] hover:brightness-110 text-[#05070B] font-extrabold shadow-[0_0_18px_rgba(16,185,129,0.3)] transition cursor-pointer"
+          >
+            ⚡ Commit Bound Execution
+          </button>
+        </div>
+
+        <!-- Built-in Security Adversary Test Buttons -->
+        <div class="pt-2 border-t border-[#1A2436] flex flex-col gap-1.5">
+          <span class="font-mono-sov text-[10px] text-slate-400 uppercase font-bold">
+            Built-In Security Adversary Verification Tests
+          </span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono-sov text-[11px]">
+            <button
+              type="button"
+              id="btn-test-param-swap"
+              class="py-2 px-2.5 rounded-lg bg-rose-950/55 hover:bg-rose-900/70 border border-[#F43F5E]/55 text-rose-200 font-bold transition cursor-pointer"
+              title="Mutates target pointer/value after minting to trigger 403 SENTINEL_ARGUMENT_HASH_MISMATCH"
+            >
+              🛡 Test Parameter Swap Attack
+            </button>
+
+            <button
+              type="button"
+              id="btn-test-replay-attack"
+              class="py-2 px-2.5 rounded-lg bg-amber-950/55 hover:bg-amber-900/70 border border-[#F5B942]/55 text-amber-200 font-bold transition cursor-pointer"
+              title="Re-submits a spent apv_* ticket to trigger 403 REPLAYED_SENTINEL_TICKET"
+            >
+              🔁 Test Replay Attack (403)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Execution / Rejection Receipt Output -->
+      <div class="surface-inset rounded-xl p-3 font-mono-sov text-[10.5px] flex flex-col gap-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 uppercase font-bold">Last Gate Execution / Adversary Verdict</span>
+          <span id="verdict-status-pill" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">STANDBY</span>
+        </div>
+        <pre id="verdict-output-pre" class="rounded-lg bg-[#05070B] border border-[#1A2436] p-2.5 text-[#10B981] overflow-x-auto whitespace-pre-wrap break-all max-h-40 leading-relaxed">{"status":"STANDBY","writes_enabled":false,"c3":null}</pre>
+      </div>
+
+    </section>
+
+    <!-- =======================================================================
+         COLUMN 3 (RIGHT — 4 COLS): LIVE SHIPS SNAPSHOT & ?mode=ro WAL LEDGER
+         ======================================================================= -->
+    <section class="xl:col-span-4 surface-panel rounded-2xl p-4 flex flex-col gap-4" aria-label="Live Ships Snapshot and Read-Only SQLite WAL Receipt Ledger">
+
+      <!-- Upper Right: Live 11-Hull Ships:state::statesystems Snapshot -->
+      <div class="flex flex-col gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#1A2436] pb-2">
+          <div>
+            <span class="font-mono-sov text-[10px] text-[#F5B942] uppercase tracking-wider font-bold">Live State Tree (/kite/*, /nullField/*)</span>
+            <h2 class="text-sm sm:text-base font-bold text-white">Ships:state::statesystems (11 Hulls)</h2>
+          </div>
+          <div class="font-mono-sov text-[10.5px] flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-[#070A10] border border-[#1A2436] text-[#22D3EE]">
+              thrust: <strong id="scalar-thrust-val">211.0</strong>N
+            </span>
+            <span class="px-2 py-0.5 rounded bg-[#070A10] border border-[#1A2436] text-[#F5B942]">
+              floor: <strong id="scalar-floor-val">0.050711</strong>
+            </span>
+          </div>
+        </div>
+
+        <!-- 11 Fleet Hull Cards Grid -->
+        <div id="ships-live-list" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-1.5 max-h-[340px] overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- Lower Right: Append-Only SQLite WAL (?mode=ro) Receipt Ledger & Local Probe -->
+      <div class="surface-inset rounded-xl p-3.5 flex flex-col gap-2.5 border border-[#10B981]/30">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-1.5 font-mono-sov text-[10px]">
+              <span class="text-[#10B981] font-bold uppercase">SQLite WAL · gate_receipts</span>
+              <span class="px-1.5 py-0.2 rounded bg-emerald-950/90 border border-[#10B981]/40 text-[#10B981]">?mode=ro</span>
+            </div>
+            <h3 class="text-xs sm:text-sm font-bold text-white mt-0.5">
+              Plane C2 Atomic Receipt Ledger (<span id="wal-count-label" class="text-[#22D3EE]">1</span>)
+            </h3>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 font-mono-sov text-[10.5px]">
+            <button
+              type="button"
+              id="btn-probe-8799"
+              class="px-2.5 py-1 rounded-lg surface-subcard hover:border-[#22D3EE] text-[#22D3EE] font-semibold cursor-pointer"
+              title="Optional loopback fetch('http://127.0.0.1:8799/v1/health') probe"
+            >
+              📡 Probe :8799
+            </button>
+            <button
+              type="button"
+              id="btn-download-wal-jsonl"
+              class="px-2.5 py-1 rounded-lg bg-[#F5B942] hover:brightness-110 text-[#05070B] font-extrabold cursor-pointer"
+            >
+              ↓ .jsonl C2
+            </button>
+          </div>
+        </div>
+
+        <!-- Optional Loopback Daemon Probe Result Line -->
+        <div id="daemon-probe-box" class="hidden rounded-lg bg-[#05070B] border border-[#1A2436] px-2.5 py-1.5 font-mono-sov text-[10px] text-cyan-200"></div>
+
+        <!-- Append-Only WAL Rows -->
+        <div id="wal-receipts-stream" class="flex flex-col gap-1.5 max-h-[250px] overflow-y-auto pr-0.5 font-mono-sov text-[10px]"></div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-[1760px] w-full mx-auto px-4 py-3 border-t border-[#1A2436] font-mono-sov text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2">
+    <span>ADOnAIOS–sovOS v1.1 · Series E (feat/roadmap-phase0) · Phase 0 Gate A Ratification &amp; Promotion Desk</span>
+    <span>Black-Not-0 (#05070B / 0.050711) · Planes C1 + C2 · C3 = null · Zero External Telemetry</span>
+  </footer>
+
+  <!-- =========================================================================
+       SERIES E PHASE 0 GATE A CRYPTOGRAPHIC & RUNTIME ENGINE
+       ========================================================================= -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* =======================================================================
+         1. ARCHITECTURAL CONSTANTS & INITIAL SEEDED SOVEREIGN STATE
+         ======================================================================= */
+      var REALITY_FLOOR = 0.050711;
+      var MASK_17 = 0x1FFFF;
+      var TICKET_TTL_MS = 30000; // 90 SAEC (90 * 333.333 ms)
+
+      var ADRS = [
+        { id: "ADR-0001", title: "Plane Isolation (C1+C2, C3=null)", desc: "Loopback 127.0.0.1 + local WAL only; openWorldHint: false." },
+        { id: "ADR-0002", title: "Decoupled *_DELTA Channels", desc: "Retires bare DELTA for STATE_DELTA, SWARM3D_DELTA, GATE_DELTA." },
+        { id: "ADR-0003", title: ":8799 Sim Default → :8787 Cutover", desc: "promote_8787 requires HF-00 HASHFRAME + bound apv_* ticket." },
+        { id: "ADR-0004", title: "Argument-Bound SENTINEL Tickets", desc: "HMAC-SHA-256 over JCS({tool, args, register17, c3:null}), 90 SAEC TTL." },
+        { id: "ADR-0005", title: "Atomic SQLite WAL Receipt Ledger", desc: "Appends JCS SHA-256 + FNV-1a; Series D reads via ?mode=ro." },
+        { id: "ADR-0006", title: "Zerokey RAM + NULLBLOCK Hygiene", desc: "32-byte key in RAM Uint8Array; 0x00 wipe on Zerokey teardown." },
+        { id: "ADR-0007", title: "HASHFRAME HF-00 6-Stage Pre-Gate", desc: "Fail-fast handoff verification with zero repair authority (HF-90)." }
+      ];
+
+      var HASHFRAME_STAGES = [
+        { num: 1, key: "SELF-TEST", detail: "WebCrypto subtle + FNV-1a ABI check" },
+        { num: 2, key: "ZIP AUDIT", detail: "adonaios-series-e-phase0-gate-a.zip CRC clean" },
+        { num: 3, key: "HASHFRAME REPORT", detail: "8 files + 1 unittest suite inventoried" },
+        { num: 4, key: "ZERO MISSING", detail: "All MANIFEST.sha256 paths verified present" },
+        { num: 5, key: "ZERO MISSING BYTES", detail: "Zero 0-byte stubs detected" },
+        { num: 6, key: "SHA-256 RECEIPTS", detail: "64-char WebCrypto SHA-256 manifest sealed" }
+      ];
+
+      // Seeded 11-hull Ships:state::statesystems tree + /kite/thrust_n + /nullField/floor
+      var sovereignState = {
+        kite: {
+          thrust_n: 211.0,
+          ships: {
+            "shp-01": { code: "SHP-01", name: "TULIP", class: "MORAITH_CARRIER", channel: "STATE_DELTA", trust: 0.91 },
+            "shp-02": { code: "SHP-02", name: "NEW ZION", class: "CITADEL_ARK", channel: "STATE_DELTA", trust: 0.96 },
+            "shp-03": { code: "SHP-03", name: "JERICHO", class: "BREACH_MONOLITH", channel: "GATE_DELTA", trust: 0.88 },
+            "shp-04": { code: "SHP-04", name: "VIRGIN", class: "ZEROKEY_CLEANROOM", channel: "GATE_DELTA", trust: 1.00 },
+            "shp-05": { code: "SHP-05", name: "FAIRCHILD", class: "SILICON_CRUISER", channel: "SWARM3D_DELTA", trust: 0.85 },
+            "shp-06": { code: "SHP-06", name: "FAIRCHILDTRUST", class: "SENTINEL_ESCORT", channel: "GATE_DELTA", trust: 0.94 },
+            "shp-07": { code: "SHP-07", name: "STAR CHILD", class: "DUAL_SCOUT_PAIR", channel: "SWARM3D_DELTA", trust: 0.79 },
+            "shp-08": { code: "SHP-08", name: "STARCHILD", class: "CONVERGED_INTERCEPT", channel: "SWARM3D_DELTA", trust: 0.86 },
+            "shp-09": { code: "SHP-09", name: "FAIRCHILD GOLDENSTAR", class: "SOLAR_DREADNOUGHT", channel: "SWARM3D_DELTA", trust: 0.93 },
+            "shp-10": { code: "SHP-10", name: "FAIRSTAR", class: "OPTIC_RELAY_FRIGATE", channel: "STATE_DELTA", trust: 0.82 },
+            "shp-11": { code: "SHP-11", name: "GOLDENFAIRCHILDGOLDEN", class: "PALINDROME_FLAGSHIP", channel: "GATE_DELTA", trust: 0.99 }
+          }
+        },
+        nullField: {
+          floor: REALITY_FLOOR
+        },
+        gpp3: {
+          register17: 0x1B6DB,
+          bridge_mode: "[SIM:8799]"
+        }
+      };
+
+      // Fail-Closed Defaults (off/locked at boot!)
+      var enableWritesFlag = false;
+      var phase0GateARatified = false;
+      var saecTick = 0;
+
+      // HASHFRAME State
+      var currentHfCode = "HF-00";
+      var currentManifestSha256 = "";
+      var hfFailedStageNum = 0;
+
+      // Active Tool Selection: "apply_patch" | "promote_8787" | "exec_directive"
+      var selectedTool = "apply_patch";
+
+      // Zerokey Ephemeral In-RAM Signing Secret (Uint8Array 32 bytes)
+      var zerokeyBytes = new Uint8Array(32);
+      var zerokeyWiped = false;
+
+      // Active & Spent Argument-Bound SENTINEL Tickets
+      var activeTicket = null;
+      var lastSpentTicket = null;
+      var spentTicketIds = new Set();
+
+      // Append-Only SQLite WAL Ledger Rows
+      var walReceipts = [];
+      var lastFlashedShipKey = "";
+
+      /* =======================================================================
+         2. CRYPTOGRAPHY: JCS CANONICALIZER, FNV-1a, SHA-256 & HMAC-SHA-256
+         ======================================================================= */
+      function initZerokeyRam() {
+        zerokeyBytes = new Uint8Array(32);
+        if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(zerokeyBytes);
+        } else {
+          for (var i = 0; i < 32; i++) zerokeyBytes[i] = (i * 37 + 0x5a) & 0xff;
+        }
+        zerokeyWiped = false;
+        var badge = document.getElementById("zerokey-key-badge");
+        badge.textContent = "ZEROKEY RAM: ACTIVE (32B)";
+        badge.className = "px-2 py-0.5 rounded bg-emerald-950/80 border border-[#10B981]/40 text-[#10B981] text-[10.5px] font-bold";
+      }
+
+      // RFC 8785 JCS deterministic canonical JSON serializer (sorted object keys)
+      function jcsCanonicalize(val) {
+        if (val === null || typeof val !== "object") {
+          return JSON.stringify(val);
+        }
+        if (Array.isArray(val)) {
+          return "[" + val.map(jcsCanonicalize).join(",") + "]";
+        }
+        var keys = Object.keys(val).sort();
+        var pairs = keys.map(function (k) {
+          return JSON.stringify(k) + ":" + jcsCanonicalize(val[k]);
+        });
+        return "{" + pairs.join(",") + "}";
+      }
+
+      function fnv1a8(input) {
+        var h = 0x811c9dc5;
+        var str = String(input || "");
+        for (var i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 0x01000193);
+        }
+        return (h >>> 0).toString(16).padStart(8, "0");
+      }
+
+      function bytesToHex(uint8) {
+        return Array.from(uint8)
+          .map(function (b) { return b.toString(16).padStart(2, "0"); })
+          .join("");
+      }
+
+      async function sha256Hex(text) {
+        var str = String(text || "");
+        if (window.crypto && window.crypto.subtle) {
+          var encoded = new TextEncoder().encode(str);
+          var buf = await window.crypto.subtle.digest("SHA-256", encoded);
+          return bytesToHex(new Uint8Array(buf));
+        }
+        // Fallback deterministic 64-char digest only if file:// context disables subtle
+        return (
+          fnv1a8("0:" + str) + fnv1a8("1:" + str) + fnv1a8("2:" + str) + fnv1a8("3:" + str) +
+          fnv1a8("4:" + str) + fnv1a8("5:" + str) + fnv1a8("6:" + str) + fnv1a8("7:" + str)
+        );
+      }
+
+      async function hmacSha256Hex(keyBytes, message) {
+        if (window.crypto && window.crypto.subtle) {
+          var cryptoKey = await window.crypto.subtle.importKey(
+            "raw",
+            keyBytes,
+            { name: "HMAC", hash: "SHA-256" },
+            false,
+            ["sign"]
+          );
+          var sig = await window.crypto.subtle.sign(
+            "HMAC",
+            cryptoKey,
+            new TextEncoder().encode(message)
+          );
+          return bytesToHex(new Uint8Array(sig));
+        }
+        return sha256Hex(bytesToHex(keyBytes) + "|" + message);
+      }
+
+      function rot17Left(word) {
+        var w = word & MASK_17;
+        return ((w << 1) | (w >>> 16)) & MASK_17;
+      }
+
+      function formatHex17(word) {
+        return "0x" + (word & MASK_17).toString(16).toUpperCase().padStart(5, "0");
+      }
+
+      /* =======================================================================
+         3. UI BANNER, 17-BIT LATCH, GATE SWITCHES & ZEROKEY WIPE
+         ======================================================================= */
+      function setAuditBanner(message, tone) {
+        var box = document.getElementById("audit-banner-box");
+        var msgEl = document.getElementById("audit-banner-msg");
+        msgEl.textContent = message;
+
+        var borderCls =
+          tone === "pass" ? "border-l-[#10B981] text-emerald-100" :
+          tone === "reject" ? "border-l-[#F43F5E] text-rose-200" :
+          tone === "cyan" ? "border-l-[#22D3EE] text-cyan-100" :
+          "border-l-[#F5B942] text-amber-100";
+
+        box.className =
+          "surface-inset border-l-4 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono-sov text-xs " +
+          borderCls;
+      }
+
+      function setVerdictBox(statusText, payloadObj, tone) {
+        var pill = document.getElementById("verdict-status-pill");
+        var pre = document.getElementById("verdict-output-pre");
+        pill.textContent = statusText;
+
+        if (tone === "reject") {
+          pill.className = "px-2 py-0.5 rounded bg-rose-500/20 border border-[#F43F5E]/50 text-[#F43F5E] font-bold";
+          pre.className = "rounded-lg bg-[#05070B] border border-[#F43F5E]/40 p-2.5 text-rose-300 overflow-x-auto whitespace-pre-wrap break-all max-h-40 leading-relaxed";
+        } else if (tone === "pass") {
+          pill.className = "px-2 py-0.5 rounded bg-emerald-500/20 border border-[#10B981]/50 text-[#10B981] font-bold";
+          pre.className = "rounded-lg bg-[#05070B] border border-[#10B981]/40 p-2.5 text-[#10B981] overflow-x-auto whitespace-pre-wrap break-all max-h-40 leading-relaxed";
+        } else {
+          pill.className = "px-2 py-0.5 rounded bg-amber-500/20 border border-[#F5B942]/50 text-[#F5B942] font-bold";
+          pre.className = "rounded-lg bg-[#05070B] border border-[#1A2436] p-2.5 text-amber-200 overflow-x-auto whitespace-pre-wrap break-all max-h-40 leading-relaxed";
+        }
+        pre.textContent = JSON.stringify(payloadObj, null, 2);
+      }
+
+      function render17BitLatch() {
+        var reg = sovereignState.gpp3.register17 & MASK_17;
+        var strip = document.getElementById("latch-17-strip");
+        strip.innerHTML = "";
+        for (var b = 16; b >= 0; b--) {
+          var on = ((reg >> b) & 1) === 1;
+          var cell = document.createElement("span");
+          cell.className = "led-17 " + (on ? "hot" : "");
+          cell.textContent = on ? "1" : "0";
+          cell.title = "Bit " + b + ": " + (on ? "1" : "0");
+          strip.appendChild(cell);
+        }
+        document.getElementById("latch-hex-text").textContent = formatHex17(reg);
+      }
+
+      function renderBridgeModeBadge() {
+        var mode = sovereignState.gpp3.bridge_mode;
+        var badge = document.getElementById("bridge-mode-badge");
+        var dot = document.getElementById("bridge-mode-dot");
+        var txt = document.getElementById("bridge-mode-text");
+        txt.textContent = mode;
+
+        if (mode === "[LIVE:8787]") {
+          badge.className =
+            "px-3 py-1 rounded-lg bg-gradient-to-r from-amber-950/90 to-emerald-950/90 border-2 border-[#F5B942] text-[#F5B942] font-extrabold flex items-center gap-2 shadow-[0_0_18px_rgba(245,185,66,0.4)] transition-all duration-300";
+          dot.className = "w-2.5 h-2.5 rounded-full bg-[#10B981] animate-ping";
+        } else {
+          badge.className =
+            "px-3 py-1 rounded-lg bg-cyan-950/85 border border-[#22D3EE]/60 text-[#22D3EE] font-extrabold flex items-center gap-2 transition-all duration-300";
+          dot.className = "w-2 h-2 rounded-full bg-[#22D3EE] animate-pulse";
+        }
+      }
+
+      function renderGateSwitches() {
+        var btnW = document.getElementById("toggle-enable-writes");
+        var dotW = document.getElementById("dot-enable-writes");
+        var lblW = document.getElementById("lbl-enable-writes");
+
+        btnW.setAttribute("aria-pressed", String(enableWritesFlag));
+        btnW.className = "gate-switch px-2.5 py-1 rounded-lg flex items-center gap-2 cursor-pointer " + (enableWritesFlag ? "unlocked" : "");
+        dotW.className = "w-2 h-2 rounded-full " + (enableWritesFlag ? "bg-[#10B981]" : "bg-[#F43F5E]");
+        lblW.innerHTML = enableWritesFlag
+          ? 'ADONAIOS_MCP_ENABLE_WRITES=<strong class="text-[#10B981]">1</strong>'
+          : 'ADONAIOS_MCP_ENABLE_WRITES=<strong class="text-[#F43F5E]">0</strong>';
+
+        var btnG = document.getElementById("toggle-gate-a");
+        var dotG = document.getElementById("dot-gate-a");
+        var lblG = document.getElementById("lbl-gate-a");
+
+        btnG.setAttribute("aria-pressed", String(phase0GateARatified));
+        btnG.className = "gate-switch px-2.5 py-1 rounded-lg flex items-center gap-2 cursor-pointer " + (phase0GateARatified ? "unlocked" : "");
+        dotG.className = "w-2 h-2 rounded-full " + (phase0GateARatified ? "bg-[#10B981]" : "bg-[#F43F5E]");
+        lblG.innerHTML = phase0GateARatified
+          ? 'ADONAIOS_PHASE0_GATE_A=<strong class="text-[#10B981]">RATIFIED</strong>'
+          : 'ADONAIOS_PHASE0_GATE_A=<strong class="text-[#F43F5E]">LOCKED</strong>';
+
+        var quickBtn = document.getElementById("btn-quick-unlock-gate-a");
+        if (enableWritesFlag && phase0GateARatified) {
+          quickBtn.textContent = "🔒 Re-Lock Fail-Closed Gate";
+          quickBtn.className = "px-3 py-1 rounded-lg surface-subcard hover:border-[#F43F5E] text-slate-200 font-bold transition cursor-pointer";
+        } else {
+          quickBtn.textContent = "🔓 Unlock Phase 0 Gate A";
+          quickBtn.className = "px-3 py-1 rounded-lg bg-[#F5B942] hover:brightness-110 text-[#05070B] font-extrabold shadow-[0_0_14px_rgba(245,185,66,0.28)] transition cursor-pointer";
+        }
+
+        renderAdrChecklist();
+      }
+
+      document.getElementById("toggle-enable-writes").addEventListener("click", function () {
+        enableWritesFlag = !enableWritesFlag;
+        if (zerokeyWiped && enableWritesFlag) initZerokeyRam();
+        renderGateSwitches();
+        updateLiveJcsPreview();
+      });
+
+      document.getElementById("toggle-gate-a").addEventListener("click", function () {
+        phase0GateARatified = !phase0GateARatified;
+        if (zerokeyWiped && phase0GateARatified) initZerokeyRam();
+        renderGateSwitches();
+        updateLiveJcsPreview();
+      });
+
+      document.getElementById("btn-quick-unlock-gate-a").addEventListener("click", function () {
+        var shouldUnlock = !(enableWritesFlag && phase0GateARatified);
+        enableWritesFlag = shouldUnlock;
+        phase0GateARatified = shouldUnlock;
+        if (shouldUnlock && zerokeyWiped) {
+          initZerokeyRam();
+        }
+        renderGateSwitches();
+        updateLiveJcsPreview();
+        if (shouldUnlock) {
+          setAuditBanner(
+            "[PHASE 0 GATE A UNLOCKED] ADONAIOS_MCP_ENABLE_WRITES=1 & ADR-0001..0007 RATIFIED. Ephemeral Zerokey HMAC active — ready to mint argument-bound apv_* tickets.",
+            "pass"
+          );
+        } else {
+          setAuditBanner(
+            "[FAIL-CLOSED LOCKED] Write surface re-locked (ADONAIOS_MCP_ENABLE_WRITES=0). All mutating calls will reject with SERIES_E_WRITE_GATE_LOCKED.",
+            "warn"
+          );
+        }
+      });
+
+      // 5. Zerokey Wipe (0x00) Handler
+      document.getElementById("btn-zerokey-wipe").addEventListener("click", function () {
+        zerokeyBytes.fill(0); // Overwrite all 32 bytes in RAM with 0x00
+        zerokeyWiped = true;
+        activeTicket = null;
+        renderActiveTicketWell();
+
+        var sumBytes = 0;
+        for (var i = 0; i < zerokeyBytes.length; i++) sumBytes += zerokeyBytes[i];
+
+        var badge = document.getElementById("zerokey-key-badge");
+        badge.textContent = "ZEROKEY WIPED: 0x00×32 (sum=" + sumBytes + ")";
+        badge.className = "px-2 py-0.5 rounded bg-rose-950/90 border border-[#F43F5E]/60 text-[#F43F5E] text-[10.5px] font-bold";
+
+        var wipeReceipt = {
+          event: "ZEROKEY_RAM_ZEROIZATION",
+          adr: "ADR-0006",
+          buffer_length_bytes: 32,
+          residual_byte_sum: sumBytes,
+          hex_preview: bytesToHex(zerokeyBytes),
+          active_tickets_invalidated: true,
+          c3: null
+        };
+        setVerdictBox("ZEROKEY 0x00 WIPED", wipeReceipt, "warn");
+        setAuditBanner(
+          "[ZEROKEY 0x00 VERIFIED] Ephemeral 32-byte HMAC key buffer overwritten with 0x00 (sum=0). Toggle or re-unlock Gate A to rotate a fresh ephemeral RAM key.",
+          "reject"
+        );
+      });
+
+      /* =======================================================================
+         4. LEFT COLUMN: ADR-0001..0007 & 6-STAGE HASHFRAME RUNNER
+         ======================================================================= */
+      function renderAdrChecklist() {
+        var container = document.getElementById("adr-cards-list");
+        container.innerHTML = "";
+        ADRS.forEach(function (adr) {
+          var ratified = phase0GateARatified;
+          var card = document.createElement("div");
+          card.className = "surface-subcard rounded-lg px-2.5 py-2 flex items-start justify-between gap-2";
+          card.innerHTML =
+            '<div class="min-w-0">' +
+              '<div class="flex items-center gap-1.5 font-mono-sov text-[11px]">' +
+                '<span class="font-bold text-[#F5B942]">' + adr.id + '</span>' +
+                '<span class="text-slate-200 font-semibold truncate">' + adr.title + '</span>' +
+              '</div>' +
+              '<div class="text-[11px] text-slate-400 leading-snug mt-0.5">' + adr.desc + '</div>' +
+            '</div>' +
+            '<span class="px-1.5 py-0.5 rounded font-mono-sov text-[9.5px] font-bold shrink-0 ' +
+              (ratified
+                ? 'bg-emerald-500/20 text-[#10B981] border border-[#10B981]/40'
+                : 'bg-slate-800 text-slate-400 border border-slate-700') + '">' +
+              (ratified ? "RATIFIED" : "STAGED") +
+            '</span>';
+          container.appendChild(card);
+        });
+        document.getElementById("adr-count-pill").textContent = phase0GateARatified ? "7 / 7 RATIFIED" : "7 STAGED";
+      }
+
+      async function computeCanonicalManifestSha256() {
+        var manifestSnapshot = jcsCanonicalize({
+          bundle: "adonaios-series-e-phase0-gate-a.zip",
+          adrs: ADRS.map(function (a) { return a.id; }),
+          ships_count: Object.keys(sovereignState.kite.ships).length,
+          floor: REALITY_FLOOR,
+          c3: null
+        });
+        return sha256Hex(manifestSnapshot);
+      }
+
+      function renderHashframeStages() {
+        var list = document.getElementById("hashframe-stages-list");
+        list.innerHTML = "";
+
+        HASHFRAME_STAGES.forEach(function (st) {
+          var status = "PASS";
+          if (currentHfCode === "HF-90") {
+            status = st.num === 1 ? "REFUSED (HF-90)" : "HALTED";
+          } else if (currentHfCode === "HF-40") {
+            if (st.num < 4) status = "PASS";
+            else if (st.num === 4) status = "FAIL (HF-40)";
+            else status = "STOPPED";
+          }
+
+          var badgeCls =
+            status === "PASS"
+              ? "text-[#10B981]"
+              : status.indexOf("FAIL") === 0 || status.indexOf("REFUSED") === 0
+              ? "text-[#F43F5E] font-bold"
+              : "text-slate-500";
+
+          var row = document.createElement("div");
+          row.className = "px-2 py-1.5 rounded bg-[#05070B] border border-[#1A2436] flex items-center justify-between gap-2";
+          row.innerHTML =
+            '<span class="text-slate-300 truncate"><strong class="text-[#22D3EE]">' + st.num + '/6</strong> ' + st.key + '</span>' +
+            '<span class="' + badgeCls + ' shrink-0">' + status + '</span>';
+          list.appendChild(row);
+        });
+
+        var pill = document.getElementById("hf-status-pill");
+        pill.textContent = currentHfCode;
+        if (currentHfCode === "HF-00") {
+          pill.className = "px-2 py-0.5 rounded font-mono-sov text-[11px] font-extrabold bg-emerald-500/20 text-[#10B981] border border-[#10B981]/50";
+        } else {
+          pill.className = "px-2 py-0.5 rounded font-mono-sov text-[11px] font-extrabold bg-rose-500/20 text-[#F43F5E] border border-[#F43F5E]/50";
+        }
+
+        document.getElementById("hf-manifest-sha-box").textContent = currentManifestSha256;
+        document.getElementById("promote-hf-code").value = currentHfCode;
+        document.getElementById("promote-hf-code").className =
+          "rounded-lg bg-[#05070B] border border-[#1A2436] px-2.5 py-2 font-bold " +
+          (currentHfCode === "HF-00" ? "text-[#10B981]" : "text-[#F43F5E]");
+        document.getElementById("promote-manifest-sha").value = currentManifestSha256;
+      }
+
+      document.getElementById("btn-run-hf00").addEventListener("click", async function () {
+        currentHfCode = "HF-00";
+        hfFailedStageNum = 0;
+        currentManifestSha256 = await computeCanonicalManifestSha256();
+        renderHashframeStages();
+        updateLiveJcsPreview();
+        setAuditBanner(
+          "[HASHFRAME HF-00 VERIFIED] All 6 fail-fast stages passed (0 missing files, 0 missing bytes). 64-char SHA-256 synced to promote_8787.",
+          "pass"
+        );
+      });
+
+      document.getElementById("btn-sim-hf40").addEventListener("click", function () {
+        currentHfCode = "HF-40";
+        hfFailedStageNum = 4;
+        renderHashframeStages();
+        updateLiveJcsPreview();
+        setAuditBanner(
+          "[HASHFRAME HF-40 FAULT] Stage 4/6 ZERO MISSING halted on simulated missing path. promote_8787 will now refuse promotion!",
+          "reject"
+        );
+      });
+
+      document.getElementById("btn-sim-hf90").addEventListener("click", function () {
+        currentHfCode = "HF-90";
+        hfFailedStageNum = 1;
+        renderHashframeStages();
+        updateLiveJcsPreview();
+        setAuditBanner(
+          "[HASHFRAME HF-90 REFUSED] Simulated '--repair' flag rejected: HASHFRAME never crosses into repair/write authority.",
+          "reject"
+        );
+      });
+
+      document.getElementById("btn-sync-manifest-to-promote").addEventListener("click", function () {
+        selectToolTab("promote_8787");
+        document.getElementById("promote-hf-code").value = currentHfCode;
+        document.getElementById("promote-manifest-sha").value = currentManifestSha256;
+        updateLiveJcsPreview();
+      });
+
+      /* =======================================================================
+         5. CENTER COLUMN: 3 SERIES E TOOLS & ARGUMENT-BOUND SENTINEL MINTER
+         ======================================================================= */
+      function populatePatchPointerDropdown() {
+        var sel = document.getElementById("patch-pointer");
+        sel.innerHTML = "";
+
+        var shipKeys = Object.keys(sovereignState.kite.ships);
+        shipKeys.forEach(function (key) {
+          var s = sovereignState.kite.ships[key];
+          var opt = document.createElement("option");
+          opt.value = "/kite/ships/" + key + "/trust";
+          opt.textContent = "/kite/ships/" + key + "/trust — " + s.code + " " + s.name + " (" + s.channel + ")";
+          sel.appendChild(opt);
+        });
+
+        var optThrust = document.createElement("option");
+        optThrust.value = "/kite/thrust_n";
+        optThrust.textContent = "/kite/thrust_n — Kite-Dragon Effective Thrust (211.0 N)";
+        sel.appendChild(optThrust);
+
+        var optFloor = document.createElement("option");
+        optFloor.value = "/nullField/floor";
+        optFloor.textContent = "/nullField/floor — Black-Not-0 Reality Floor (0.050711)";
+        sel.appendChild(optFloor);
+      }
+
+      function selectToolTab(toolName) {
+        selectedTool = toolName;
+        var tabPatch = document.getElementById("tab-apply-patch");
+        var tabPromote = document.getElementById("tab-promote-8787");
+        var tabDir = document.getElementById("tab-exec-directive");
+
+        tabPatch.className = "tool-tab py-2 px-2.5 rounded-xl font-bold cursor-pointer " + (toolName === "apply_patch" ? "active-patch" : "");
+        tabPromote.className = "tool-tab py-2 px-2.5 rounded-xl font-bold cursor-pointer " + (toolName === "promote_8787" ? "active-promote" : "");
+        tabDir.className = "tool-tab py-2 px-2.5 rounded-xl font-bold cursor-pointer " + (toolName === "exec_directive" ? "active-directive" : "");
+
+        var fPatch = document.getElementById("form-apply-patch");
+        var fPromote = document.getElementById("form-promote-8787");
+        var fDir = document.getElementById("form-exec-directive");
+
+        fPatch.classList.toggle("hidden", toolName !== "apply_patch");
+        fPatch.classList.toggle("flex", toolName === "apply_patch");
+
+        fPromote.classList.toggle("hidden", toolName !== "promote_8787");
+        fPromote.classList.toggle("flex", toolName === "promote_8787");
+
+        fDir.classList.toggle("hidden", toolName !== "exec_directive");
+        fDir.classList.toggle("flex", toolName === "exec_directive");
+
+        updateLiveJcsPreview();
+      }
+
+      document.getElementById("tab-apply-patch").addEventListener("click", function () { selectToolTab("apply_patch"); });
+      document.getElementById("tab-promote-8787").addEventListener("click", function () { selectToolTab("promote_8787"); });
+      document.getElementById("tab-exec-directive").addEventListener("click", function () { selectToolTab("exec_directive"); });
+
+      // Auto-sync channel dropdown when selecting a ship pointer
+      document.getElementById("patch-pointer").addEventListener("change", function (e) {
+        var ptr = e.target.value;
+        var m = ptr.match(/^\/kite\/ships\/(shp-\d+)\/trust$/);
+        if (m && sovereignState.kite.ships[m[1]]) {
+          var ship = sovereignState.kite.ships[m[1]];
+          document.getElementById("patch-channel").value = ship.channel;
+        }
+        updateLiveJcsPreview();
+      });
+
+      document.getElementById("btn-set-zero-floor-test").addEventListener("click", function () {
+        document.getElementById("patch-value").value = "0";
+        updateLiveJcsPreview();
+        setAuditBanner(
+          "[BLACK-NOT-0 FLOOR TEST] proposed_value set to 0. Mint & Commit to verify apply_patch clamps trust/floor strictly to 0.050711 (#05070B).",
+          "cyan"
+        );
+      });
+
+      ["patch-channel", "patch-value", "promote-manifest-sha", "directive-name", "directive-params"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", updateLiveJcsPreview);
+      });
+
+      function readCurrentFormBoundArgs() {
+        if (selectedTool === "apply_patch") {
+          var rawNum = parseFloat(document.getElementById("patch-value").value);
+          if (Number.isNaN(rawNum)) rawNum = REALITY_FLOOR;
+          return {
+            channel: document.getElementById("patch-channel").value,
+            pointer: document.getElementById("patch-pointer").value,
+            proposed_value: rawNum
+          };
+        }
+        if (selectedTool === "promote_8787") {
+          return {
+            hashframe_hf_code: document.getElementById("promote-hf-code").value.trim(),
+            manifest_sha256: document.getElementById("promote-manifest-sha").value.trim()
+          };
+        }
+        var parsedParams = {};
+        try {
+          parsedParams = JSON.parse(document.getElementById("directive-params").value || "{}");
+        } catch (_) {
+          parsedParams = { raw: document.getElementById("directive-params").value };
+        }
+        return {
+          directive: document.getElementById("directive-name").value,
+          params: parsedParams
+        };
+      }
+
+      async function buildJcsBindingRecord(tool, boundArgs, reg17) {
+        var jcsStr = jcsCanonicalize({
+          tool: tool,
+          args: boundArgs,
+          register17: reg17 & MASK_17,
+          c3: null
+        });
+        var digest = await sha256Hex(jcsStr);
+        return { jcsStr: jcsStr, argsSha256: digest };
+      }
+
+      async function updateLiveJcsPreview() {
+        var args = readCurrentFormBoundArgs();
+        var reg17 = sovereignState.gpp3.register17 & MASK_17;
+        var res = await buildJcsBindingRecord(selectedTool, args, reg17);
+        document.getElementById("jcs-preview-pre").textContent = res.jcsStr;
+        document.getElementById("live-jcs-sha-short").textContent =
+          "args_sha256: " + res.argsSha256.slice(0, 18) + "…";
+      }
+
+      function renderActiveTicketWell() {
+        var pre = document.getElementById("active-ticket-json");
+        var badge = document.getElementById("ticket-ttl-badge");
+        var bar = document.getElementById("ticket-ttl-bar");
+
+        if (!activeTicket) {
+          badge.textContent = "NO ACTIVE TICKET";
+          badge.className = "px-2 py-0.5 rounded bg-slate-800 text-slate-400 text-[10.5px] font-bold";
+          bar.style.width = "0%";
+          pre.className = "rounded-lg bg-[#05070B] border border-[#1A2436] p-2.5 font-mono-sov text-[10.5px] text-slate-400 overflow-x-auto whitespace-pre-wrap break-all max-h-36 leading-relaxed";
+          pre.textContent = lastSpentTicket
+            ? "Last ticket " + lastSpentTicket.id + " consumed (single-use burned). Mint a fresh apv_* ticket for next write."
+            : "No active apv_* ticket. Unlock Phase 0 Gate A and click 'Mint Valid apv_* Ticket'.";
+          return;
+        }
+
+        var elapsed = Date.now() - activeTicket.issuedAtMs;
+        var remMs = Math.max(0, TICKET_TTL_MS - elapsed);
+        var pct = Math.max(0, Math.min(100, (remMs / TICKET_TTL_MS) * 100));
+        var remSec = (remMs / 1000).toFixed(1);
+        var remSaec = Math.ceil(remMs / 333.333);
+
+        bar.style.width = pct.toFixed(1) + "%";
+        if (remMs <= 0) {
+          badge.textContent = "EXPIRED (>90 SAEC)";
+          badge.className = "px-2 py-0.5 rounded bg-rose-500/20 border border-[#F43F5E]/50 text-[#F43F5E] text-[10.5px] font-bold";
+        } else {
+          badge.textContent = remSec + "s (" + remSaec + " SAEC)";
+          badge.className = "px-2 py-0.5 rounded bg-emerald-500/20 border border-[#10B981]/50 text-[#10B981] text-[10.5px] font-bold";
+        }
+
+        pre.className = "rounded-lg bg-[#05070B] border border-[#22D3EE]/40 p-2.5 font-mono-sov text-[10.5px] text-cyan-200 overflow-x-auto whitespace-pre-wrap break-all max-h-36 leading-relaxed";
+        pre.textContent = JSON.stringify(activeTicket, null, 2);
+      }
+
+      function assertPhase0GateOpen() {
+        if (!enableWritesFlag || !phase0GateARatified) {
+          return {
+            ok: false,
+            http_status: 403,
+            code: "SERIES_E_WRITE_GATE_LOCKED",
+            ADONAIOS_MCP_ENABLE_WRITES: enableWritesFlag ? 1 : 0,
+            ADONAIOS_PHASE0_GATE_A: phase0GateARatified ? "RATIFIED" : "LOCKED",
+            remediation: "Click 'Unlock Phase 0 Gate A' in the top bar to assert both switches.",
+            c3: null
+          };
+        }
+        if (zerokeyWiped) {
+          return {
+            ok: false,
+            http_status: 403,
+            code: "ZEROKEY_RAM_BUFFER_WIPED",
+            remediation: "Ephemeral signing key was zeroized (0x00). Toggle Gate A to initialize a fresh in-RAM key.",
+            c3: null
+          };
+        }
+        return { ok: true };
+      }
+
+      // Mint Valid Argument-Bound apv_* Ticket
+      async function mintBoundSentinelTicket() {
+        var gate = assertPhase0GateOpen();
+        if (!gate.ok) {
+          setVerdictBox("403 GATE LOCKED", gate, "reject");
+          setAuditBanner("[403 SERIES_E_WRITE_GATE_LOCKED] Fail-closed guard blocked ticket minting while Phase 0 switches are locked.", "reject");
+          return null;
+        }
+
+        var boundArgs = readCurrentFormBoundArgs();
+        var reg17 = sovereignState.gpp3.register17 & MASK_17;
+        var jcs = await buildJcsBindingRecord(selectedTool, boundArgs, reg17);
+
+        var randBytes = new Uint8Array(6);
+        if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(randBytes);
+        }
+        var ticketId = "apv_" + bytesToHex(randBytes);
+        var issuedAtMs = Date.now();
+        var macInput = [ticketId, selectedTool, jcs.argsSha256, reg17, issuedAtMs, "c3=null"].join("|");
+        var hmacSig = await hmacSha256Hex(zerokeyBytes, macInput);
+
+        activeTicket = {
+          id: ticketId,
+          tool: selectedTool,
+          args_sha256: jcs.argsSha256,
+          register17: reg17,
+          register17_hex: formatHex17(reg17),
+          issuedAtMs: issuedAtMs,
+          ttl_saec: 90,
+          hmac_sig: hmacSig,
+          c3: null
+        };
+
+        renderActiveTicketWell();
+        setVerdictBox("TICKET MINTED", { ok: true, event: "SENTINEL_TICKET_MINTED", ticket: activeTicket }, "pass");
+        setAuditBanner(
+          "[SENTINEL MINTED] Argument-bound ticket " + ticketId + " signed via WebCrypto HMAC-SHA-256 for " + selectedTool + " (90 SAEC / 30.0s TTL).",
+          "cyan"
+        );
+        return activeTicket;
+      }
+
+      document.getElementById("btn-mint-ticket").addEventListener("click", mintBoundSentinelTicket);
+
+      // Verify & Consume Ticket + Execute Tool + Append WAL Receipt
+      async function verifyAndExecuteWithTicket(candidateTicket) {
+        var gate = assertPhase0GateOpen();
+        if (!gate.ok) {
+          setVerdictBox("403 GATE LOCKED", gate, "reject");
+          setAuditBanner("[403 SERIES_E_WRITE_GATE_LOCKED] Execution refused while Phase 0 write gate is locked.", "reject");
+          return;
+        }
+
+        if (!candidateTicket || typeof candidateTicket.id !== "string" || candidateTicket.id.indexOf("apv_") !== 0) {
+          var missErr = { ok: false, http_status: 403, code: "MISSING_SENTINEL_TICKET", writes_performed: 0, c3: null };
+          setVerdictBox("403 MISSING TICKET", missErr, "reject");
+          setAuditBanner("[403 MISSING_SENTINEL_TICKET] Mint an argument-bound apv_* ticket before committing.", "reject");
+          return;
+        }
+
+        // 1. Single-Use Replay Check
+        if (spentTicketIds.has(candidateTicket.id)) {
+          var replayErr = {
+            ok: false,
+            http_status: 403,
+            code: "REPLAYED_SENTINEL_TICKET",
+            ticket_id: candidateTicket.id,
+            adr: "ADR-0004",
+            writes_performed: 0,
+            c3: null
+          };
+          setVerdictBox("403 REPLAY BLOCKED", replayErr, "reject");
+          setAuditBanner(
+            "[403 REPLAYED_SENTINEL_TICKET] Single-use nonce " + candidateTicket.id + " was already consumed and burned!",
+            "reject"
+          );
+          return;
+        }
+
+        // 2. 90-SAEC (30,000 ms) Expiry Check
+        var ageMs = Date.now() - candidateTicket.issuedAtMs;
+        if (ageMs > TICKET_TTL_MS || ageMs < -2000) {
+          activeTicket = null;
+          renderActiveTicketWell();
+          var expErr = {
+            ok: false,
+            http_status: 403,
+            code: "EXPIRED_SENTINEL_TICKET",
+            ticket_id: candidateTicket.id,
+            age_ms: ageMs,
+            max_ttl_ms: TICKET_TTL_MS,
+            c3: null
+          };
+          setVerdictBox("403 TICKET EXPIRED", expErr, "reject");
+          setAuditBanner("[403 EXPIRED_SENTINEL_TICKET] Ticket exceeded 90 SAEC (30,000 ms) window.", "reject");
+          return;
+        }
+
+        // 3. Tool Scope Check
+        if (candidateTicket.tool !== selectedTool) {
+          var scopeErr = {
+            ok: false,
+            http_status: 403,
+            code: "SENTINEL_TOOL_SCOPE_MISMATCH",
+            ticket_tool: candidateTicket.tool,
+            attempted_tool: selectedTool,
+            c3: null
+          };
+          setVerdictBox("403 SCOPE MISMATCH", scopeErr, "reject");
+          setAuditBanner("[403 SENTINEL_TOOL_SCOPE_MISMATCH] Ticket minted for " + candidateTicket.tool + " cannot execute " + selectedTool + ".", "reject");
+          return;
+        }
+
+        // 4. JCS Argument-Bound SHA-256 Check (Blocks Parameter Swapping!)
+        var currentArgs = readCurrentFormBoundArgs();
+        var curReg17 = sovereignState.gpp3.register17 & MASK_17;
+        var actualJcs = await buildJcsBindingRecord(selectedTool, currentArgs, curReg17);
+
+        if (actualJcs.argsSha256 !== candidateTicket.args_sha256) {
+          var swapErr = {
+            ok: false,
+            http_status: 403,
+            code: "SENTINEL_ARGUMENT_HASH_MISMATCH",
+            adr: "ADR-0004",
+            ticket_bound_sha256: candidateTicket.args_sha256,
+            attempted_args_sha256: actualJcs.argsSha256,
+            attempted_jcs: JSON.parse(actualJcs.jcsStr),
+            writes_performed: 0,
+            c3: null
+          };
+          setVerdictBox("403 ARG MISMATCH", swapErr, "reject");
+          setAuditBanner(
+            "[403 SENTINEL_ARGUMENT_HASH_MISMATCH] Parameter swap detected after minting! Ticket args_sha256 does not match current JCS payload.",
+            "reject"
+          );
+          return;
+        }
+
+        // 5. WebCrypto HMAC-SHA-256 Signature Verification
+        var macInput = [
+          candidateTicket.id,
+          selectedTool,
+          actualJcs.argsSha256,
+          curReg17,
+          candidateTicket.issuedAtMs,
+          "c3=null"
+        ].join("|");
+        var expectedHmac = await hmacSha256Hex(zerokeyBytes, macInput);
+        if (expectedHmac !== candidateTicket.hmac_sig) {
+          var hmacErr = { ok: false, http_status: 403, code: "SENTINEL_HMAC_FORGERY_DETECTED", c3: null };
+          setVerdictBox("403 HMAC FORGERY", hmacErr, "reject");
+          return;
+        }
+
+        // 6. Tool-Specific Domain Preconditions (e.g. promote_8787 requires HF-00)
+        if (selectedTool === "promote_8787") {
+          if (currentArgs.hashframe_hf_code !== "HF-00") {
+            var hfErr = {
+              ok: false,
+              http_status: 403,
+              code: "HASHFRAME_PREGATE_FAILED",
+              adr: "ADR-0003 / ADR-0007",
+              required: "HF-00",
+              actual: currentArgs.hashframe_hf_code,
+              bridge_mode: sovereignState.gpp3.bridge_mode,
+              c3: null
+            };
+            setVerdictBox("403 HF PREGATE FAIL", hfErr, "reject");
+            setAuditBanner(
+              "[403 HASHFRAME_PREGATE_FAILED] promote_8787 refused cutover because HASHFRAME state is " +
+              currentArgs.hashframe_hf_code + " (requires clean HF-00).",
+              "reject"
+            );
+            return;
+          }
+          if (!/^[0-9a-f]{64}$/i.test(currentArgs.manifest_sha256)) {
+            setVerdictBox("400 INVALID SHA256", { ok: false, code: "INVALID_MANIFEST_SHA256", c3: null }, "reject");
+            return;
+          }
+        }
+
+        // ALL GATES PASSED — Consume single-use ticket, apply state mutation, rotate 17-bit latch, append WAL receipt!
+        spentTicketIds.add(candidateTicket.id);
+        lastSpentTicket = candidateTicket;
+        if (activeTicket && activeTicket.id === candidateTicket.id) {
+          activeTicket = null;
+        }
+
+        var commitChannel = "GATE_DELTA";
+        var mutationSummary = {};
+
+        if (selectedTool === "apply_patch") {
+          commitChannel = currentArgs.channel;
+          var ptr = currentArgs.pointer;
+          var appliedVal = currentArgs.proposed_value;
+          var clamped = false;
+
+          if (ptr.slice(-6) === "/trust" || ptr === "/nullField/floor") {
+            if (appliedVal < REALITY_FLOOR) {
+              appliedVal = REALITY_FLOOR;
+              clamped = true;
+            }
+            if (ptr.slice(-6) === "/trust" && appliedVal > 1.0) {
+              appliedVal = 1.0;
+            }
+          }
+
+          var shipMatch = ptr.match(/^\/kite\/ships\/(shp-\d+)\/trust$/);
+          if (shipMatch && sovereignState.kite.ships[shipMatch[1]]) {
+            sovereignState.kite.ships[shipMatch[1]].trust = Number(appliedVal.toFixed(6));
+            lastFlashedShipKey = shipMatch[1];
+            document.getElementById("patch-value").value = String(sovereignState.kite.ships[shipMatch[1]].trust);
+          } else if (ptr === "/kite/thrust_n") {
+            sovereignState.kite.thrust_n = Number(appliedVal.toFixed(2));
+          } else if (ptr === "/nullField/floor") {
+            sovereignState.nullField.floor = Number(appliedVal.toFixed(6));
+          }
+
+          mutationSummary = {
+            pointer: ptr,
+            requested_value: currentArgs.proposed_value,
+            applied_value: appliedVal,
+            black_not_zero_clamped: clamped
+          };
+        } else if (selectedTool === "promote_8787") {
+          commitChannel = "GATE_DELTA";
+          sovereignState.gpp3.bridge_mode = "[LIVE:8787]";
+          renderBridgeModeBadge();
+          mutationSummary = {
+            bridge_mode: "[LIVE:8787]",
+            endpoint: "http://127.0.0.1:8787",
+            verified_hf_code: "HF-00",
+            manifest_sha256: currentArgs.manifest_sha256
+          };
+        } else if (selectedTool === "exec_directive") {
+          commitChannel = "SWARM3D_DELTA";
+          var dir = currentArgs.directive;
+          if (dir === "ORS_CONVERGE_WAVE") {
+            Object.keys(sovereignState.kite.ships).forEach(function (k) {
+              var sh = sovereignState.kite.ships[k];
+              if (sh.channel === "SWARM3D_DELTA") {
+                sh.trust = Number(Math.min(1.0, sh.trust + 0.02).toFixed(4));
+              }
+            });
+            lastFlashedShipKey = "SWARM3D_ALL";
+          } else if (dir === "ROTATE_LATCH_17") {
+            sovereignState.gpp3.register17 = rot17Left(sovereignState.gpp3.register17);
+          } else if (dir === "TULIP_TLOCK_SEAL") {
+            sovereignState.kite.ships["shp-01"].trust = 0.98;
+            lastFlashedShipKey = "shp-01";
+          }
+          mutationSummary = { directive: dir, params: currentArgs.params };
+        }
+
+        // Rotate 17-bit latch by 1 bit on every committed WAL write (ADR-0005)
+        sovereignState.gpp3.register17 = rot17Left(sovereignState.gpp3.register17);
+        var nextRegHex = formatHex17(sovereignState.gpp3.register17);
+
+        var receiptFnv = fnv1a8(
+          [candidateTicket.id, selectedTool, commitChannel, actualJcs.argsSha256, nextRegHex].join("|")
+        );
+        var walRow = {
+          id: walReceipts.length + 1,
+          ticket_id: candidateTicket.id,
+          tool_name: selectedTool,
+          channel: commitChannel,
+          jcs_sha256: actualJcs.argsSha256,
+          fnv1a_8: receiptFnv,
+          register17_hex: nextRegHex,
+          timestamp: new Date().toISOString(),
+          c3: null
+        };
+        walReceipts.unshift(walRow);
+
+        render17BitLatch();
+        renderActiveTicketWell();
+        renderShipsSnapshot();
+        renderWalLedger();
+        await updateLiveJcsPreview();
+
+        var okResult = {
+          ok: true,
+          tool: selectedTool,
+          mutation: mutationSummary,
+          wal_receipt: walRow,
+          c3: null
+        };
+        setVerdictBox("200 WAL COMMITTED", okResult, "pass");
+        setAuditBanner(
+          "[WAL COMMIT #" + walRow.id + "] " + selectedTool + " authorized by " + walRow.ticket_id +
+          " · FNV-1a " + walRow.fnv1a_8 + " · Latch rotated → " + nextRegHex + ".",
+          "pass"
+        );
+      }
+
+      document.getElementById("btn-commit-execution").addEventListener("click", function () {
+        verifyAndExecuteWithTicket(activeTicket);
+      });
+
+      // Built-in Security Adversary Test 1: Parameter Swap Attack
+      document.getElementById("btn-test-param-swap").addEventListener("click", async function () {
+        selectToolTab("apply_patch");
+        if (!activeTicket || activeTicket.tool !== "apply_patch") {
+          var minted = await mintBoundSentinelTicket();
+          if (!minted) return;
+        }
+        // Adversary tampers with target pointer & value AFTER ticket was signed!
+        var ptrSelect = document.getElementById("patch-pointer");
+        ptrSelect.value = ptrSelect.value.indexOf("shp-11") !== -1
+          ? "/kite/ships/shp-01/trust"
+          : "/kite/ships/shp-11/trust";
+        document.getElementById("patch-value").value = "0.99";
+        await updateLiveJcsPreview();
+        await verifyAndExecuteWithTicket(activeTicket);
+      });
+
+      // Built-in Security Adversary Test 2: Replay Attack (403)
+      document.getElementById("btn-test-replay-attack").addEventListener("click", async function () {
+        var gate = assertPhase0GateOpen();
+        if (!gate.ok) {
+          setVerdictBox("403 GATE LOCKED", gate, "reject");
+          setAuditBanner("[403 SERIES_E_WRITE_GATE_LOCKED] Unlock Phase 0 Gate A first to run the Replay Attack test.", "reject");
+          return;
+        }
+        if (!lastSpentTicket) {
+          // Synthesize a realistic spent ticket if user hasn't committed one yet
+          var fakeSpent = {
+            id: "apv_spent_00a9f1",
+            tool: selectedTool,
+            args_sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            register17: sovereignState.gpp3.register17,
+            issuedAtMs: Date.now() - 2000,
+            hmac_sig: "00",
+            c3: null
+          };
+          spentTicketIds.add(fakeSpent.id);
+          lastSpentTicket = fakeSpent;
+        }
+        await verifyAndExecuteWithTicket(lastSpentTicket);
+      });
+
+      /* =======================================================================
+         6. RIGHT COLUMN: LIVE 11-HULL SNAPSHOT & ?mode=ro WAL LEDGER
+         ======================================================================= */
+      function channelBadge(channel) {
+        if (channel === "STATE_DELTA") {
+          return '<span class="px-1.5 py-0.5 rounded bg-cyan-950/90 border border-[#22D3EE]/40 text-[#22D3EE] text-[9.5px] font-bold">STATE_DELTA</span>';
+        }
+        if (channel === "SWARM3D_DELTA") {
+          return '<span class="px-1.5 py-0.5 rounded bg-amber-950/90 border border-[#F5B942]/40 text-[#F5B942] text-[9.5px] font-bold">SWARM3D_DELTA</span>';
+        }
+        return '<span class="px-1.5 py-0.5 rounded bg-emerald-950/90 border border-[#10B981]/40 text-[#10B981] text-[9.5px] font-bold">GATE_DELTA</span>';
+      }
+
+      function renderShipsSnapshot() {
+        document.getElementById("scalar-thrust-val").textContent = sovereignState.kite.thrust_n.toFixed(1);
+        document.getElementById("scalar-floor-val").textContent = sovereignState.nullField.floor.toFixed(6);
+
+        var list = document.getElementById("ships-live-list");
+        list.innerHTML = "";
+
+        Object.keys(sovereignState.kite.ships).forEach(function (key) {
+          var ship = sovereignState.kite.ships[key];
+          var shouldFlash =
+            lastFlashedShipKey === key ||
+            (lastFlashedShipKey === "SWARM3D_ALL" && ship.channel === "SWARM3D_DELTA");
+
+          var pct = Math.max(5, Math.min(100, Math.round(ship.trust * 100)));
+          var isFloorClamped = Math.abs(ship.trust - REALITY_FLOOR) < 0.00001;
+
+          var row = document.createElement("div");
+          row.className =
+            "surface-subcard rounded-xl px-3 py-2 flex flex-col gap-1.5 cursor-pointer " +
+            (shouldFlash ? "hull-patched-flash" : "");
+          row.title = "Click to target /kite/ships/" + key + "/trust in apply_patch";
+
+          row.innerHTML =
+            '<div class="flex items-center justify-between gap-2">' +
+              '<div class="flex items-center gap-1.5 min-w-0 font-mono-sov">' +
+                '<span class="text-[10.5px] font-extrabold text-[#F5B942]">' + ship.code + '</span>' +
+                '<span class="text-xs font-bold text-white truncate">' + ship.name + '</span>' +
+              '</div>' +
+              channelBadge(ship.channel) +
+            '</div>' +
+            '<div class="flex items-center gap-2 font-mono-sov text-[10.5px]">' +
+              '<span class="text-slate-400 text-[10px]">/kite/ships/' + key + '/trust</span>' +
+              '<div class="flex-1 h-1.5 rounded-full bg-[#05070B] border border-[#1A2436] overflow-hidden">' +
+                '<div class="h-full ' + (isFloorClamped ? 'bg-[#F5B942]' : 'bg-[#10B981]') + '" style="width:' + pct + '%"></div>' +
+              '</div>' +
+              '<span class="font-bold ' + (isFloorClamped ? 'text-[#F5B942]' : 'text-[#22D3EE]') + '">' +
+                ship.trust.toFixed(6) +
+              '</span>' +
+            '</div>';
+
+          row.addEventListener("click", function () {
+            selectToolTab("apply_patch");
+            document.getElementById("patch-pointer").value = "/kite/ships/" + key + "/trust";
+            document.getElementById("patch-channel").value = ship.channel;
+            updateLiveJcsPreview();
+          });
+
+          list.appendChild(row);
+        });
+
+        lastFlashedShipKey = "";
+      }
+
+      function renderWalLedger() {
+        document.getElementById("wal-count-label").textContent = String(walReceipts.length);
+        var stream = document.getElementById("wal-receipts-stream");
+        stream.innerHTML = "";
+
+        walReceipts.forEach(function (r) {
+          var item = document.createElement("div");
+          item.className = "rounded-lg bg-[#05070B] border border-[#1A2436] p-2.5 flex flex-col gap-1";
+          item.innerHTML =
+            '<div class="flex flex-wrap items-center justify-between gap-1">' +
+              '<span class="font-bold text-[#10B981]">#' + r.id + ' · ' + r.tool_name + '</span>' +
+              '<span class="px-1.5 py-0.2 rounded bg-slate-900 border border-[#1A2436] text-[#F5B942]">' + r.register17_hex + '</span>' +
+            '</div>' +
+            '<div class="flex flex-wrap items-center justify-between gap-1 text-slate-300">' +
+              '<span>ticket: <strong class="text-[#22D3EE]">' + r.ticket_id + '</strong></span>' +
+              '<span>fnv1a: <strong class="text-[#F5B942]">' + r.fnv1a_8 + '</strong></span>' +
+            '</div>' +
+            '<div class="text-slate-400 truncate">jcs_sha256: ' + r.jcs_sha256 + '</div>' +
+            '<div class="flex items-center justify-between text-[9.5px] text-slate-500">' +
+              '<span>channel: ' + r.channel + '</span>' +
+              '<span>' + r.timestamp + '</span>' +
+            '</div>';
+          stream.appendChild(item);
+        });
+      }
+
+      // Download .jsonl Plane C2 Receipt Ledger
+      document.getElementById("btn-download-wal-jsonl").addEventListener("click", function () {
+        var lines = walReceipts
+          .slice()
+          .reverse()
+          .map(function (r) { return JSON.stringify(r); })
+          .join("\n") + "\n";
+
+        var blob = new Blob([lines], { type: "application/x-ndjson" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "series-e-phase0-gate-receipts.jsonl";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        setAuditBanner("[PLANE C2 EXPORT] Downloaded " + walReceipts.length + " SQLite WAL gate_receipts row(s) as .jsonl.", "cyan");
+      });
+
+      // Optional Local Loopback Daemon Probe: fetch("http://127.0.0.1:8799/v1/health")
+      document.getElementById("btn-probe-8799").addEventListener("click", async function () {
+        var box = document.getElementById("daemon-probe-box");
+        box.classList.remove("hidden");
+        box.textContent = "Probing loopback http://127.0.0.1:8799/v1/health ...";
+        try {
+          var controller = new AbortController();
+          var timer = setTimeout(function () { controller.abort(); }, 1800);
+          var res = await fetch("http://127.0.0.1:8799/v1/health", {
+            method: "GET",
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+          var data = await res.json();
+          box.className = "rounded-lg bg-[#05070B] border border-[#10B981]/50 px-2.5 py-1.5 font-mono-sov text-[10px] text-[#10B981]";
+          box.textContent = "[127.0.0.1:8799 ONLINE] " + JSON.stringify(data);
+        } catch (_) {
+          box.className = "rounded-lg bg-[#05070B] border border-[#F5B942]/45 px-2.5 py-1.5 font-mono-sov text-[10px] text-amber-200";
+          box.textContent =
+            "[LOCAL-ONLY FALLBACK] 127.0.0.1:8799 daemon not listening (or browser CORS sandboxed) — in-browser WebCrypto Phase 0 runtime active (C3=null).";
+        }
+      });
+
+      /* =======================================================================
+         7. 3.0 HZ GNT SAEC HEARTBEAT & 90-SAEC TICKET COUNTDOWN
+         ======================================================================= */
+      setInterval(function () {
+        saecTick += 1;
+        document.getElementById("saec-clock-label").textContent = "SAEC #" + saecTick + " · 3.0Hz";
+        var pip = document.getElementById("saec-pulse-pip");
+        pip.style.transform = saecTick % 2 === 0 ? "scale(1.4)" : "scale(0.85)";
+      }, 333);
+
+      // Smooth 100ms UI countdown update for active 30.0s (90 SAEC) ticket bar
+      setInterval(function () {
+        if (activeTicket) {
+          renderActiveTicketWell();
+        }
+      }, 100);
+
+      /* =======================================================================
+         8. BOOT SEQUENCE
+         ======================================================================= */
+      window.addEventListener("load", async function () {
+        initZerokeyRam();
+        populatePatchPointerDropdown();
+        render17BitLatch();
+        renderBridgeModeBadge();
+        renderGateSwitches();
+
+        currentManifestSha256 = await computeCanonicalManifestSha256();
+        renderHashframeStages();
+
+        // Seed Genesis WAL Boot Receipt (#1) so ?mode=ro ledger displays real format immediately
+        var genesisSha = await sha256Hex("GENESIS_SERIES_D_TO_SERIES_E_HANDOFF|0x1B6DB|c3=null");
+        walReceipts.push({
+          id: 1,
+          ticket_id: "apv_genesis_d2e",
+          tool_name: "series_d_handoff_seal",
+          channel: "GATE_DELTA",
+          jcs_sha256: genesisSha,
+          fnv1a_8: fnv1a8(genesisSha),
+          register17_hex: "0x1B6DB",
+          timestamp: new Date().toISOString(),
+          c3: null
+        });
+
+        renderShipsSnapshot();
+        renderWalLedger();
+        renderActiveTicketWell();
+        await updateLiveJcsPreview();
+      });
+    })();
+  </script>
+</body>
+</html>

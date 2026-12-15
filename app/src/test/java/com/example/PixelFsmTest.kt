@@ -49,7 +49,7 @@ class PixelFsmTest {
 
     @Test
     fun testRegistryHonestyInvariant() {
-        assertEquals(8, SurfaceRegistry.SURFACES.size)
+        assertEquals(10, SurfaceRegistry.SURFACES.size)
         for (surface in SurfaceRegistry.SURFACES) {
             assertEquals("REGISTERED · REMASTER PENDING", surface.status)
             assertNotNull(surface.title)

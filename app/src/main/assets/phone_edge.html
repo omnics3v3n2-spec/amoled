@@ -1,0 +1,1846 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<title>ADOnAI // TACHOLO × PHONE.EDGE — SAFE SENSOR EMIT-SCAN</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root {
+    --amoled: #000000;
+    --acrylic-bg: rgba(7, 17, 15, 0.78);
+    --acrylic-deep: rgba(3, 9, 8, 0.90);
+    --border-dim: #24433d;
+    --border-mint: rgba(115, 234, 212, 0.45);
+    --mint: #73ead4;
+    --gold: #f0cd68;
+    --violet: #a88cff;
+    --green: #73d59f;
+    --coral: #da737a;
+    --text-main: #dcebe6;
+    --text-muted: #7d9991;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--amoled);
+    color: var(--text-main);
+    font-family: var(--mono);
+    overflow-x: hidden;
+  }
+
+  /* Full-screen AMOLED 3D Stage & Graceful 2D Fallback Canvas */
+  #stage-wrap {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: #000000;
+    overflow: hidden;
+  }
+
+  #gl-canvas, #fallback-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+
+  #fallback-canvas {
+    display: none;
+  }
+
+  body.fallback-mode #gl-canvas {
+    display: none;
+  }
+
+  body.fallback-mode #fallback-canvas {
+    display: block;
+  }
+
+  /* 3D-to-2D Projected Callout Tags */
+  #callouts {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .callout-pill {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    padding: 2.5px 7px;
+    border-radius: 6px;
+    background: rgba(3, 10, 9, 0.82);
+    border: 1px solid rgba(115, 234, 212, 0.42);
+    color: var(--mint);
+    white-space: nowrap;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition: opacity 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* Translucent Frosted Acrylic Panels */
+  .acrylic-panel {
+    background: linear-gradient(155deg, rgba(10, 23, 20, 0.80), rgba(3, 8, 8, 0.90));
+    border: 1px solid var(--border-dim);
+    border-radius: 14px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow:
+      0 14px 40px rgba(0, 0, 0, 0.88),
+      inset 0 1px 0 rgba(115, 234, 212, 0.09);
+  }
+
+  .acrylic-panel.mint-edge {
+    border-color: rgba(115, 234, 212, 0.42);
+  }
+
+  .acrylic-panel.nullblock-edge {
+    border-color: rgba(218, 115, 122, 0.72);
+    box-shadow: 0 0 28px rgba(218, 115, 122, 0.22);
+  }
+
+  /* State Machine Pipeline Steps */
+  .pipe-step {
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border-dim);
+    background: var(--acrylic-deep);
+    color: var(--text-muted);
+    white-space: nowrap;
+    transition: all 0.18s ease;
+  }
+
+  .pipe-step.done {
+    border-color: rgba(115, 213, 159, 0.48);
+    color: var(--green);
+    background: rgba(115, 213, 159, 0.09);
+  }
+
+  .pipe-step.active {
+    border-color: var(--gold);
+    color: #040908;
+    background: var(--gold);
+    box-shadow: 0 0 12px rgba(240, 205, 104, 0.42);
+  }
+
+  .pipe-step.proposal {
+    border-color: var(--violet);
+    color: var(--violet);
+    background: rgba(168, 140, 255, 0.15);
+  }
+
+  .pipe-step.nullblock {
+    border-color: var(--coral);
+    color: #ffffff;
+    background: rgba(218, 115, 122, 0.85);
+    box-shadow: 0 0 14px rgba(218, 115, 122, 0.45);
+  }
+
+  /* Acrylic Interactive Buttons */
+  .btn-adonai {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    padding: 7px 10px;
+    border-radius: 9px;
+    border: 1px solid #315850;
+    background: var(--acrylic-deep);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.14s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .btn-adonai:hover, .btn-adonai:focus-visible {
+    border-color: var(--mint);
+    color: var(--mint);
+    outline: none;
+  }
+
+  .btn-adonai:active {
+    transform: scale(0.98);
+  }
+
+  .btn-adonai.active-mint {
+    border-color: var(--mint);
+    color: var(--mint);
+    background: rgba(115, 234, 212, 0.14);
+  }
+
+  .btn-adonai.btn-primary-safe {
+    border-color: rgba(115, 213, 159, 0.65);
+    color: #03110b;
+    background: linear-gradient(135deg, #73ead4, #73d59f);
+    box-shadow: 0 0 18px rgba(115, 234, 212, 0.24);
+  }
+
+  .btn-adonai.btn-primary-safe:hover {
+    filter: brightness(1.07);
+    color: #020a07;
+  }
+
+  .btn-adonai.btn-gold {
+    border-color: rgba(240, 205, 104, 0.58);
+    color: var(--gold);
+    background: rgba(240, 205, 104, 0.10);
+  }
+
+  .btn-adonai.btn-gold:hover {
+    background: rgba(240, 205, 104, 0.20);
+  }
+
+  .btn-adonai.btn-danger {
+    border-color: rgba(218, 115, 122, 0.62);
+    color: var(--coral);
+    background: rgba(218, 115, 122, 0.10);
+  }
+
+  .btn-adonai.btn-danger:hover {
+    background: rgba(218, 115, 122, 0.22);
+  }
+
+  .btn-adonai.btn-violet {
+    border-color: rgba(168, 140, 255, 0.55);
+    color: var(--violet);
+    background: rgba(168, 140, 255, 0.10);
+  }
+
+  /* Quick Tag Chips */
+  .tag-chip {
+    font-family: var(--mono);
+    font-size: 8.5px;
+    font-weight: 800;
+    padding: 3px 7px;
+    border-radius: 999px;
+    border: 1px solid #2e524a;
+    background: rgba(5, 14, 12, 0.9);
+    color: var(--mint);
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+
+  .tag-chip:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  /* Custom Scrollbars */
+  .thin-scroll::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  .thin-scroll::-webkit-scrollbar-thumb {
+    background: #2f574f;
+    border-radius: 4px;
+  }
+
+  /* Gentle Slow Breathing Dot (< 1 Hz, strictly below 2.5 Hz cap) */
+  @keyframes safeBreath {
+    0%, 100% { opacity: 0.95; transform: scale(1); }
+    50% { opacity: 0.40; transform: scale(0.82); }
+  }
+  .safe-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 10px var(--green);
+    animation: safeBreath 2.4s infinite ease-in-out;
+  }
+</style>
+</head>
+<body class="select-none">
+
+<!-- 1. Fullscreen 3D WebGL Hologram + Graceful 2D Canvas Fallback -->
+<div id="stage-wrap" aria-hidden="true">
+  <canvas id="gl-canvas"></canvas>
+  <canvas id="fallback-canvas"></canvas>
+</div>
+
+<!-- 3D-to-2D Projected Hologram Vector Callouts -->
+<div id="callouts">
+  <div class="callout-pill" id="tag-scan">EMIT.SCAN // Z-SLICE</div>
+  <div class="callout-pill" id="tag-holo" style="border-color:rgba(240,205,104,0.5);color:#f0cd68;">UNDENIABLE HOLO // CORAL+SWARM</div>
+  <div class="callout-pill" id="tag-cliffe" style="border-color:rgba(168,140,255,0.5);color:#a88cff;">Z3 // CLIFFE 11:11 WISP</div>
+  <div class="callout-pill" id="tag-z1" style="border-color:rgba(115,213,159,0.5);color:#73d59f;">Z1 // PERSISTENT ETCH</div>
+</div>
+
+<!-- 2. Main Responsive UI Overlay Shell -->
+<div class="relative z-10 min-h-screen flex flex-col justify-between p-2 sm:p-3 gap-2 pointer-events-none">
+
+  <!-- TOP BAR: Identity + Bounded Safe-Sensor Pipeline Strip + Governor Metrics -->
+  <header class="acrylic-panel pointer-events-auto p-2.5 sm:px-3.5 flex flex-col gap-2" id="top-header">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="safe-dot" id="header-dot"></span>
+        <h1 class="text-[10.5px] sm:text-xs font-black tracking-wider text-[#73ead4] truncate">
+          ADOnAI // TACHOLO × PHONE.EDGE — SAFE SENSOR EMIT-SCAN
+        </h1>
+        <span class="hidden md:inline-block text-[9px] px-2 py-0.5 rounded-full border border-[#73d59f]/50 text-[#73d59f] bg-[#73d59f]/10 font-bold" id="sensor-source-badge">
+          STREAM: SYNTHETIC HARMONIC
+        </span>
+      </div>
+
+      <!-- Safety Governor & Commit Authority Badges -->
+      <div class="flex flex-wrap items-center gap-1.5 text-[9px]">
+        <span class="px-2 py-0.5 rounded-md bg-[#030908] border border-[#24433d]" title="Photosensitivity Optical Modulation Governor (< 2.5 Hz)">
+          PULSE: <b class="text-[#73d59f]" id="hud-hz">1.20 Hz ≤ 2.5Hz</b>
+        </span>
+        <span class="px-2 py-0.5 rounded-md bg-[#030908] border border-[#24433d]" title="AMOLED Emitted Light Budget">
+          AMOLED: <b class="text-[#73ead4]" id="hud-emission">26% ≤ 34%</b>
+        </span>
+        <span class="px-2 py-0.5 rounded-md bg-[#030908] border border-[#24433d]" title="Sensor Confidence Vector">
+          CONF: <b class="text-[#f0cd68]" id="hud-conf">84%</b>
+        </span>
+        <span class="px-2 py-0.5 rounded-md bg-[#030908] border border-[#a88cff]/40 text-[#a88cff] font-bold">
+          CLIENT_COMMIT=false
+        </span>
+      </div>
+    </div>
+
+    <!-- Interactive State Machine Pipeline Strip -->
+    <div class="flex items-center gap-1.5 overflow-x-auto thin-scroll pb-0.5" id="pipeline-strip" role="status" aria-label="Safe Sensor State Pipeline">
+      <span class="pipe-step active" data-pipe="IDLE.OBSERVE">IDLE.OBSERVE</span>
+      <span class="text-[9px] text-[#527068]">→</span>
+      <span class="pipe-step" data-pipe="ATTEMPT.PROPOSE">ATTEMPT.PROPOSE</span>
+      <span class="text-[9px] text-[#527068]">→</span>
+      <span class="pipe-step" data-pipe="SAFE.GUARD.CHECK">SAFE.GUARD.CHECK</span>
+      <span class="text-[9px] text-[#527068]">→</span>
+      <span class="pipe-step" data-pipe="SENSOR.READ">SENSOR.READ</span>
+      <span class="text-[9px] text-[#527068]">→</span>
+      <span class="pipe-step" data-pipe="EMIT.SCAN">EMIT.SCAN</span>
+      <span class="text-[9px] text-[#527068]">→</span>
+      <span class="pipe-step" data-pipe="CUTFIN.COMMIT">CUTFIN.COMMIT</span>
+      <span class="text-[9px] text-[#527068]">|</span>
+      <span class="pipe-step" data-pipe="NULLBLOCK">NULLBLOCK</span>
+      <span class="pipe-step" data-pipe="REVOKE">REVOKE</span>
+    </div>
+  </header>
+
+  <!-- MIDDLE WORKSPACE: Left Safe-Sensor & Tomographic Controls + Right Observation & Manifest Console -->
+  <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start my-auto">
+
+    <!-- LEFT COLUMN (4 cols on desktop): Safe-Sensor Attempt Pipeline & Tomographic Stack Controls -->
+    <aside class="lg:col-span-4 acrylic-panel pointer-events-auto overflow-hidden flex flex-col max-h-[72vh]" id="left-drawer">
+      <div class="flex items-center justify-between px-3 py-2 bg-[#030a09]/85 border-b border-[#24433d] cursor-pointer" data-collapse="left-drawer">
+        <span class="text-[9.5px] font-black tracking-widest text-[#73ead4]">PHONE.EDGE // SAFE EMIT-SCAN GATE</span>
+        <span class="text-[9.5px] text-[#7d9991] toggle-icon">[−]</span>
+      </div>
+
+      <div class="p-3 space-y-3 overflow-y-auto thin-scroll drawer-body">
+        <!-- Primary Safe-Sensor Actions -->
+        <div class="space-y-1.5">
+          <button type="button" id="btn-attempt-scan" class="btn-adonai btn-primary-safe w-full py-2.5 text-[10px]">
+            <span>◉ ATTEMPT SAFE EMIT-SCAN</span>
+          </button>
+
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" id="btn-unsafe-spike" class="btn-adonai btn-danger" title="Test >3 Hz Optical Spike or Unconsented Poll -> Triggers TrustGate NULLBLOCK">
+              ⚡ TEST UNSAFE SPIKE
+            </button>
+            <button type="button" id="btn-revoke-rest" class="btn-adonai btn-gold" title="Instant Kill-Switch: Detach Sensors, Zero Buffers & Drop Emission to 5%">
+              ⊘ REVOKE &amp; REST (5%)
+            </button>
+          </div>
+        </div>
+
+        <!-- 5 Safe Sensor Guardrail Checklists -->
+        <div class="p-2.5 rounded-xl bg-[#020706]/90 border border-[#24433d] space-y-1 text-[8.8px]">
+          <div class="flex items-center justify-between text-[#7d9991] font-bold mb-1">
+            <span>TRUSTGATE // 5 GUARDRAIL INVARIANTS</span>
+            <span id="guard-summary" class="text-[#73d59f]">ARMED</span>
+          </div>
+          <div class="flex justify-between"><span>(a) User Gesture Verified</span><b id="g-gesture" class="text-[#f0cd68]">AWAITING CLICK</b></div>
+          <div class="flex justify-between"><span>(b) Local Ephemeral (EXFIL=false)</span><b id="g-exfil" class="text-[#73d59f]">VERIFIED ✓</b></div>
+          <div class="flex justify-between"><span>(c) Optical Pulse ≤ 2.5 Hz (&lt;3Hz)</span><b id="g-pulse" class="text-[#73d59f]">1.20 Hz ✓</b></div>
+          <div class="flex justify-between"><span>(d) AMOLED Budget ≤ 34%</span><b id="g-amoled" class="text-[#73d59f]">26% ✓</b></div>
+          <div class="flex justify-between"><span>(e) Client Commit Authority</span><b id="g-commit" class="text-[#a88cff]">false ✓</b></div>
+        </div>
+
+        <!-- Live Sensor Telemetry Readout -->
+        <div class="p-2.5 rounded-xl bg-[#020706]/90 border border-[#24433d] space-y-1 text-[8.8px]">
+          <div class="flex justify-between text-[#7d9991] font-bold">
+            <span>EDGE SENSOR TELEMETRY (READ-ONLY)</span>
+            <span id="tel-mode" class="text-[#73ead4]">SYNTHETIC</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1 pt-1 text-center">
+            <div class="p-1 rounded bg-[#05110f] border border-[#1a332e]">
+              <div class="text-[7.5px] text-[#7d9991]">TILT α/β</div>
+              <div class="font-bold text-[#73ead4]" id="tel-tilt">+0.0° / +0.0°</div>
+            </div>
+            <div class="p-1 rounded bg-[#05110f] border border-[#1a332e]">
+              <div class="text-[7.5px] text-[#7d9991]">OPTICAL DPR</div>
+              <div class="font-bold text-[#f0cd68]" id="tel-dpr">1.00x</div>
+            </div>
+            <div class="p-1 rounded bg-[#05110f] border border-[#1a332e]">
+              <div class="text-[7.5px] text-[#7d9991]">ACCUMULUM</div>
+              <div class="font-bold text-[#73d59f]" id="tel-commits">0000</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tomographic Scan Mode & Z0-Z4 Stack Posture Controls -->
+        <div class="space-y-2">
+          <div>
+            <div class="text-[8px] font-bold tracking-wider text-[#7d9991] mb-1">TOMOGRAPHIC EMIT-SCAN SHEET</div>
+            <div class="grid grid-cols-3 gap-1">
+              <button type="button" class="btn-adonai active-mint" data-scan="Z-SLICE">Z-SLICE</button>
+              <button type="button" class="btn-adonai" data-scan="RADIAL">RADIAL</button>
+              <button type="button" class="btn-adonai" data-scan="SPHERE">SPHERE</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-[8px] font-bold tracking-wider text-[#7d9991] mb-1">Z0–Z4 VIRTUAL ACRYLIC POSTURE (KEYS 1–3)</div>
+            <div class="grid grid-cols-3 gap-1">
+              <button type="button" class="btn-adonai active-mint" data-posture="0">1 · STACK</button>
+              <button type="button" class="btn-adonai" data-posture="1">2 · FAN</button>
+              <button type="button" class="btn-adonai" data-posture="2">3 · FOLD</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+            <button type="button" id="btn-cutfin-burst" class="btn-adonai btn-gold">
+              ✦ CUTFIN ETCH [SPACE]
+            </button>
+            <button type="button" id="btn-clear-etch" class="btn-adonai">
+              ⌫ CLEAR Z1 ETCH
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER SPACER: Keeps central Undeniable Hologram unobstructed on desktop -->
+    <div class="hidden lg:block lg:col-span-4 pointer-events-none"></div>
+
+    <!-- RIGHT COLUMN (4 cols on desktop): Observation Console, Zz[persist] Ledger & Copyable Safe-Sensor Manifest -->
+    <aside class="lg:col-span-4 acrylic-panel pointer-events-auto overflow-hidden flex flex-col max-h-[72vh]" id="right-drawer">
+      <div class="flex items-center justify-between px-3 py-2 bg-[#030a09]/85 border-b border-[#24433d] cursor-pointer" data-collapse="right-drawer">
+        <span class="text-[9.5px] font-black tracking-widest text-[#f0cd68]">OBSERVATION LEDGER &amp; SAFE MANIFEST</span>
+        <span class="text-[9.5px] text-[#7d9991] toggle-icon">[−]</span>
+      </div>
+
+      <div class="p-3 space-y-2.5 overflow-y-auto thin-scroll drawer-body">
+        <!-- Observation Input Form + Quick Safe-Sensor Tag Chips -->
+        <form id="obs-form" class="space-y-1.5">
+          <div class="flex gap-1.5">
+            <input
+              type="text"
+              id="obs-input"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Log observation... tag Zz[persist] to keep"
+              class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#020606] border border-[#315850] text-[10px] text-[#dcebe6] placeholder-[#4d6962] focus:outline-none focus:border-[#73ead4]"
+            >
+            <button type="submit" class="btn-adonai btn-gold px-3">RECORD</button>
+          </div>
+
+          <!-- Quick-Tag Chips -->
+          <div class="flex flex-wrap gap-1" aria-label="Quick Safe Sensor Tags">
+            <button type="button" class="tag-chip" data-tag="[SAFE.SENSOR]">+[SAFE.SENSOR]</button>
+            <button type="button" class="tag-chip" data-tag="[LOCAL.EPHEMERAL]">+[LOCAL.EPHEMERAL]</button>
+            <button type="button" class="tag-chip" data-tag="[OPTICAL.BOUND<=2.5Hz]">+[OPTICAL.BOUND&lt;=2.5Hz]</button>
+            <button type="button" class="tag-chip" data-tag="[NO.EXFIL]">+[NO.EXFIL]</button>
+            <button type="button" class="tag-chip !border-[#f0cd68]/60 !text-[#f0cd68]" data-tag="Zz[persist]">+Zz[persist]</button>
+          </div>
+        </form>
+
+        <!-- Collapsible Copyable SAFE SENSOR USE MANIFEST Card -->
+        <div class="rounded-xl bg-[#020807]/95 border border-[#73ead4]/35 overflow-hidden">
+          <div class="flex items-center justify-between px-2.5 py-1.5 bg-[#061513] border-b border-[#24433d]">
+            <button type="button" id="btn-toggle-manifest" class="text-[8.8px] font-black tracking-wider text-[#73ead4] hover:underline text-left">
+              ▾ SAFE SENSOR USE MANIFEST (POLICY &amp; TAGS)
+            </button>
+            <button type="button" id="btn-copy-manifest" class="btn-adonai btn-gold !py-1 !px-2 !text-[8px]">
+              COPY SAFE-SENSOR TEXT
+            </button>
+          </div>
+          <div id="manifest-body" class="p-2.5 space-y-1.5">
+            <pre id="manifest-text" class="m-0 text-[8.2px] leading-relaxed text-[#b9d4cc] whitespace-pre-wrap break-words font-mono bg-[#010404] p-2 rounded-lg border border-[#1c3631]">ADOnAI // TACHOLO × PHONE.EDGE — SAFE SENSOR USE NOTICE
+1. OPT-IN GESTURE ONLY: Sensor reads require an explicit operator gesture; zero background polling.
+2. LOCAL EPHEMERAL BUFFER: Orientation, motion, and viewport DPR signals stay in volatile RAM only (NETWORK_EXFIL=false, STORAGE_PERSIST=false).
+3. OPTICAL &amp; AMOLED SAFETY: Pulse modulation is hardware-clamped &lt;= 2.5 Hz (below 3 Hz photosensitivity threshold) with AMOLED pixel emission budgeted &lt;= 34% (5% in AMOLED REST).
+4. NON-AUTHORITATIVE CLIENT: Sensor vectors guide tomographic visualization only (CLIENT_COMMIT=false); resolver authority remains gated.
+5. INSTANT REVOKE: Clicking REVOKE &amp; REST detaches all listeners and zeroes sensor buffers immediately.
+TAGS: [SAFE.SENSOR] [LOCAL.EPHEMERAL] [OPTICAL.BOUND&lt;=2.5Hz] [AMOLED.BUDGET&lt;=34%] [NO.EXFIL] [CLIENT.COMMIT=false] Zz[persist]</pre>
+            <div id="copy-feedback" class="text-[8px] font-bold text-[#73d59f] hidden">
+              ✓ Copied Safe-Sensor Use Notice &amp; Policy Tags to clipboard.
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Reset Session Row -->
+        <div class="flex items-center justify-between gap-1 pt-0.5">
+          <div class="flex items-center gap-1">
+            <button type="button" class="btn-adonai active-mint !py-1 !px-2 !text-[8px]" data-filter="ALL">ALL</button>
+            <button type="button" class="btn-adonai !py-1 !px-2 !text-[8px]" data-filter="PERSIST">Zz[persist] (<span id="persist-count">0</span>)</button>
+            <button type="button" class="btn-adonai !py-1 !px-2 !text-[8px]" data-filter="SAFE">SAFE TAGS</button>
+          </div>
+          <button type="button" id="btn-reset-session" class="btn-adonai btn-danger !py-1 !px-2 !text-[8px]" title="Clears ephemeral logs while preserving Zz[persist] observations">
+            RESET SESSION
+          </button>
+        </div>
+
+        <!-- Scrollable Ledger Entries -->
+        <div id="ledger-list" class="space-y-1.5 max-h-44 overflow-y-auto thin-scroll pr-0.5" aria-live="polite"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- BOTTOM BAR: Quick Interaction Hints & Audio / Camera Controls -->
+  <footer class="acrylic-panel pointer-events-auto px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[8.8px] text-[#7d9991]">
+    <div class="flex items-center gap-2 flex-wrap">
+      <span class="text-[#73ead4] font-bold">DRAG:</span><span>3D Orbit</span>
+      <span>·</span>
+      <span class="text-[#73ead4] font-bold">WHEEL/PINCH:</span><span>Zoom</span>
+      <span>·</span>
+      <span class="text-[#f0cd68] font-bold">TILT / POINTER:</span><span>Steers Tomographic Scan Sheet</span>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <button type="button" id="btn-reset-cam" class="btn-adonai !py-1 !px-2 !text-[8px]">RESET CAM</button>
+      <button type="button" id="btn-sfx" class="btn-adonai active-mint !py-1 !px-2 !text-[8px]">SFX: ON</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /**
+   * ============================================================================
+   * ADOnAI // TACHOLO × PHONE.EDGE — SAFE SENSOR EMIT-SCAN
+   * Grammar: Acrylic · AMOLED (#000000) · Niche · Resolver · Safe Sensor Membrane
+   * Safety Invariants:
+   *  - Optical pulse modulation strictly clamped <= 2.5 Hz (< 3.0 Hz threshold)
+   *  - AMOLED pixel emission <= 34% active (5% in AMOLED REST)
+   *  - Zero network exfiltration; opt-in read-only ephemeral sensor buffers
+   * ============================================================================
+   */
+
+  const SAFE_MAX_HZ = 2.5;
+  const SAFE_MAX_EMISSION = 34;
+  const REST_EMISSION = 5;
+  const PERSIST_RE = /Zz\[persist\]/i;
+  const SAFE_TAG_RE = /\[(SAFE\.SENSOR|LOCAL\.EPHEMERAL|OPTICAL\.BOUND<=2\.5Hz|NO\.EXFIL)\]/i;
+
+  // 1. Procedural Web Audio Synthesizer (Soft, Non-Startling Harmonic Chimes)
+  class SafeAudioSynth {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+    }
+    init() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    }
+    toggle() {
+      this.enabled = !this.enabled;
+      return this.enabled;
+    }
+    chime(freq, type = 'sine', dur = 0.16, vol = 0.032, slide = null) {
+      if (!this.enabled) return;
+      this.init();
+      if (!this.ctx || this.ctx.state !== 'running') return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slide) osc.frequency.exponentialRampToValueAtTime(slide, now + dur);
+      gain.gain.setValueAtTime(0.0004, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0004, now + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+    playPass() {
+      this.chime(523.25, 'sine', 0.16, 0.03, 659.25);
+      setTimeout(() => this.chime(783.99, 'triangle', 0.18, 0.028, 1046.5), 55);
+    }
+    playCommit() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        setTimeout(() => this.chime(f, 'sine', 0.2, 0.03, f * 1.12), i * 45);
+      });
+    }
+    playNullblock() {
+      this.chime(196.0, 'sawtooth', 0.22, 0.038, 98.0);
+    }
+    playRevoke() {
+      this.chime(329.63, 'triangle', 0.18, 0.028, 164.81);
+    }
+  }
+
+  const sfx = new SafeAudioSynth();
+
+  // 2. Central Application & Safe-Sensor State
+  const state = {
+    pipeline: 'IDLE.OBSERVE',
+    scanMode: 'Z-SLICE',       // 'Z-SLICE' | 'RADIAL' | 'SPHERE'
+    posture: 0,                // 0: STACK, 1: FAN, 2: FOLD
+    amoledRest: false,
+    nullblocked: false,
+
+    // Safety Governor Telemetry
+    pulseHz: 1.20,             // Strictly clamped <= 2.50 Hz in render loop
+    attemptedHz: 1.20,
+    emissionPct: 26,
+    confidence: 84,
+    userGestureVerified: false,
+
+    // Sensor Stream State (Volatile Ephemeral RAM Only)
+    sensorSource: 'SYNTHETIC', // 'SYNTHETIC' | 'HARDWARE_GYRO' | 'POINTER_FUSION' | 'REVOKED'
+    hardwareAttached: false,
+    rawAlpha: 0,
+    rawBeta: 0,
+    rawGamma: 0,
+    smoothTiltX: 0,            // Radians (-0.38 .. +0.38) steering scan sheet
+    smoothTiltZ: 0,
+    pointerTiltX: 0,
+    pointerTiltZ: 0,
+    opticalDpr: Math.min(window.devicePixelRatio || 1, 3),
+
+    // Tomographic Sweep & Resolver Accumulum
+    elapsed: 0,
+    scanPhase: 0,
+    sliceY: 0,
+    radialAngle: 0,
+    sphereRadius: 1.2,
+    commits: 0,
+    etchMarks: 0,
+    cutfinFlash: 0,
+    layerPulses: [0, 0, 0, 0, 0],
+
+    // Observation & Chronicle Ledger
+    seq: 0,
+    filter: 'ALL',
+    entries: []
+  };
+
+  // DOM Helper
+  const $ = (sel) => document.querySelector(sel);
+
+  // 3. Observation & Chronicle Ledger Functions
+  function addLedgerEntry({ tag, text, kind = 'info', persisted = false }) {
+    state.seq += 1;
+    const isPersisted = persisted || PERSIST_RE.test(text);
+    const hasSafeTag = SAFE_TAG_RE.test(text) || tag.includes('SAFE');
+    const ts = new Date().toTimeString().slice(0, 8);
+
+    state.entries.unshift({
+      id: state.seq,
+      ts,
+      tag,
+      text,
+      kind,
+      persisted: isPersisted,
+      safeTagged: hasSafeTag
+    });
+
+    if (state.entries.length > 120) {
+      for (let i = state.entries.length - 1; i >= 0; i--) {
+        if (!state.entries[i].persisted) {
+          state.entries.splice(i, 1);
+          break;
+        }
+      }
+    }
+    renderLedger();
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderLedger() {
+    const list = $('#ledger-list');
+    const persistTotal = state.entries.filter((e) => e.persisted).length;
+    $('#persist-count').textContent = String(persistTotal);
+
+    const visible = state.entries.filter((e) => {
+      if (state.filter === 'PERSIST') return e.persisted;
+      if (state.filter === 'SAFE') return e.safeTagged;
+      return true;
+    });
+
+    list.innerHTML = '';
+    if (visible.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'p-2 rounded-lg bg-[#030908] border border-[#1d3832] text-[8.5px] text-[#6d8780]';
+      empty.textContent = 'No matching observations in current filter. Click a quick-tag chip above to record.';
+      list.appendChild(empty);
+      return;
+    }
+
+    for (const item of visible) {
+      const div = document.createElement('div');
+      const borderCol =
+        item.kind === 'nullblock' ? 'border-l-[#da737a] border-[#da737a]/40 bg-[#1c090b]/65' :
+        item.kind === 'commit' ? 'border-l-[#f0cd68] border-[#24433d] bg-[#040b0a]/85' :
+        item.persisted ? 'border-l-[#f0cd68] border-[#f0cd68]/45 bg-[#191507]/50' :
+        'border-l-[#73ead4] border-[#24433d] bg-[#030908]/85';
+
+      const badge = item.persisted
+        ? '<span class="px-1.5 py-0.2 rounded bg-[#f0cd68]/15 border border-[#f0cd68]/50 text-[#f0cd68] text-[7.5px] font-bold">Zz[persist]</span>'
+        : '<span class="px-1.5 py-0.2 rounded bg-[#24433d]/30 text-[#7d9991] text-[7.5px]">ephemeral</span>';
+
+      div.className = `p-2 rounded-lg border border-l-2 ${borderCol} text-[8.5px] leading-snug`;
+      div.innerHTML = `
+        <div class="flex items-center justify-between gap-1 text-[7.8px] text-[#7d9991] mb-0.5">
+          <span>[${item.ts}] <b class="text-[#dcebe6]">${escapeHtml(item.tag)}</b></span>
+          ${badge}
+        </div>
+        <div class="text-[#dcebe6] break-words">${escapeHtml(item.text)}</div>
+      `;
+      list.appendChild(div);
+    }
+  }
+
+  // 4. Pipeline UI & Guardrail Sync
+  const PIPE_ORDER = [
+    'IDLE.OBSERVE',
+    'ATTEMPT.PROPOSE',
+    'SAFE.GUARD.CHECK',
+    'SENSOR.READ',
+    'EMIT.SCAN',
+    'CUTFIN.COMMIT'
+  ];
+
+  function setPipelineState(nextState) {
+    state.pipeline = nextState;
+    const header = $('#top-header');
+    header.classList.toggle('nullblock-edge', nextState === 'NULLBLOCK');
+
+    const activeIdx = PIPE_ORDER.indexOf(nextState);
+    document.querySelectorAll('#pipeline-strip .pipe-step').forEach((el) => {
+      const name = el.dataset.pipe;
+      el.className = 'pipe-step';
+      if (nextState === 'NULLBLOCK' && name === 'NULLBLOCK') {
+        el.classList.add('nullblock');
+      } else if (nextState === 'REVOKE' && name === 'REVOKE') {
+        el.classList.add('active');
+      } else if (activeIdx >= 0) {
+        const idx = PIPE_ORDER.indexOf(name);
+        if (idx >= 0 && idx < activeIdx) el.classList.add('done');
+        else if (idx === activeIdx) {
+          el.classList.add(name === 'ATTEMPT.PROPOSE' ? 'proposal' : 'active');
+        }
+      }
+    });
+  }
+
+  function syncTelemetryUI() {
+    // Enforce hardware safety clamp display
+    const clampedHz = Math.min(SAFE_MAX_HZ, state.pulseHz);
+    $('#hud-hz').textContent = `${clampedHz.toFixed(2)} Hz ≤ 2.5Hz`;
+    $('#hud-hz').className = state.nullblocked ? 'text-[#da737a]' : 'text-[#73d59f]';
+
+    $('#hud-emission').textContent = `${state.emissionPct}% ≤ 34%`;
+    $('#hud-conf').textContent = `${Math.round(state.confidence)}%`;
+
+    $('#g-gesture').textContent = state.userGestureVerified ? 'VERIFIED ✓' : 'AWAITING CLICK';
+    $('#g-gesture').className = state.userGestureVerified ? 'text-[#73d59f]' : 'text-[#f0cd68]';
+
+    $('#g-pulse').textContent = state.nullblocked
+      ? `BLOCKED (${state.attemptedHz.toFixed(1)}Hz > 3Hz)`
+      : `${clampedHz.toFixed(2)} Hz ✓`;
+    $('#g-pulse').className = state.nullblocked ? 'text-[#da737a]' : 'text-[#73d59f]';
+
+    $('#g-amoled').textContent = `${state.emissionPct}% ✓`;
+    $('#guard-summary').textContent = state.nullblocked ? 'NULLBLOCK SEALED' : (state.amoledRest ? 'REST (5%)' : 'PASS ✓');
+    $('#guard-summary').className = state.nullblocked ? 'text-[#da737a]' : 'text-[#73d59f]';
+
+    const degX = (state.smoothTiltX * (180 / Math.PI)).toFixed(1);
+    const degZ = (state.smoothTiltZ * (180 / Math.PI)).toFixed(1);
+    $('#tel-tilt').textContent = `${degX >= 0 ? '+' : ''}${degX}° / ${degZ >= 0 ? '+' : ''}${degZ}°`;
+    $('#tel-dpr').textContent = `${state.opticalDpr.toFixed(2)}x`;
+    $('#tel-commits').textContent = String(state.commits).padStart(4, '0');
+    $('#tel-mode').textContent = state.sensorSource;
+
+    const badge = $('#sensor-source-badge');
+    if (badge) {
+      badge.textContent = `STREAM: ${state.sensorSource}`;
+    }
+
+    const dot = $('#header-dot');
+    if (state.nullblocked) {
+      dot.style.background = '#da737a';
+      dot.style.boxShadow = '0 0 10px #da737a';
+    } else if (state.amoledRest) {
+      dot.style.background = '#f0cd68';
+      dot.style.boxShadow = '0 0 6px #f0cd68';
+    } else {
+      dot.style.background = '#73d59f';
+      dot.style.boxShadow = '0 0 10px #73d59f';
+    }
+  }
+
+  // 5. Hardware Read-Only Opt-In Sensor Handshake & Instant Revoke Kill-Switch
+  function onDeviceOrientation(e) {
+    if (state.amoledRest || state.nullblocked) return;
+    if (e.beta !== null && e.gamma !== null) {
+      state.sensorSource = 'HARDWARE_GYRO';
+      state.rawAlpha = e.alpha || 0;
+      state.rawBeta = Math.max(-45, Math.min(45, e.beta));
+      state.rawGamma = Math.max(-45, Math.min(45, e.gamma));
+      state.confidence = 96;
+    }
+  }
+
+  function onDeviceMotion(e) {
+    if (state.amoledRest || state.nullblocked) return;
+    const acc = e.accelerationIncludingGravity;
+    if (acc && (acc.x !== null || acc.y !== null)) {
+      if (state.sensorSource !== 'HARDWARE_GYRO') {
+        state.sensorSource = 'HARDWARE_MOTION';
+        state.confidence = 92;
+      }
+    }
+  }
+
+  function detachAllSensorListeners() {
+    if (state.hardwareAttached) {
+      window.removeEventListener('deviceorientation', onDeviceOrientation);
+      window.removeEventListener('devicemotion', onDeviceMotion);
+      state.hardwareAttached = false;
+    }
+    state.rawAlpha = 0;
+    state.rawBeta = 0;
+    state.rawGamma = 0;
+    state.smoothTiltX = 0;
+    state.smoothTiltZ = 0;
+    state.pointerTiltX = 0;
+    state.pointerTiltZ = 0;
+  }
+
+  async function attemptSafeEmitScan() {
+    // Restore from rest or nullblock cleanly on explicit user gesture
+    state.amoledRest = false;
+    state.nullblocked = false;
+    state.userGestureVerified = true;
+    state.pulseHz = 1.35;
+    state.attemptedHz = 1.35;
+    state.opticalDpr = Math.min(window.devicePixelRatio || 1, 3);
+
+    // Stage 1: ATTEMPT.PROPOSE
+    setPipelineState('ATTEMPT.PROPOSE');
+    syncTelemetryUI();
+
+    addLedgerEntry({
+      tag: 'ATTEMPT.PROPOSE',
+      text: 'Operator initiated bounded Emit-Scan proposal [SAFE.SENSOR] [CLIENT.COMMIT=false]',
+      kind: 'info'
+    });
+
+    await new Promise((r) => setTimeout(r, 220));
+
+    // Stage 2: SAFE.GUARD.CHECK
+    setPipelineState('SAFE.GUARD.CHECK');
+    const guardPassed =
+      state.userGestureVerified &&
+      state.pulseHz <= SAFE_MAX_HZ &&
+      state.emissionPct <= SAFE_MAX_EMISSION;
+
+    if (!guardPassed) {
+      triggerUnsafeNullblock('Guardrail invariant mismatch');
+      return;
+    }
+
+    // Stage 3: SENSOR.READ (Opt-in DeviceOrientation / Motion check with clean fallback)
+    setPipelineState('SENSOR.READ');
+    let resolvedStream = 'SYNTHETIC';
+    let resolvedNote = '[SAFE.FALLBACK] Deterministic Synthetic Sensor Stream + Viewport DPR';
+    let resolvedConf = 88;
+
+    try {
+      const hasDO = typeof window.DeviceOrientationEvent !== 'undefined';
+      if (hasDO && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        const perm = await DeviceOrientationEvent.requestPermission();
+        if (perm === 'granted') {
+          window.addEventListener('deviceorientation', onDeviceOrientation, { passive: true });
+          window.addEventListener('devicemotion', onDeviceMotion, { passive: true });
+          state.hardwareAttached = true;
+          resolvedStream = 'HARDWARE_GYRO';
+          resolvedNote = 'Opt-in iOS/Mobile Gyroscope attached in volatile RAM [LOCAL.EPHEMERAL] [NO.EXFIL]';
+          resolvedConf = 96;
+        } else {
+          resolvedStream = 'SYNTHETIC';
+          resolvedNote = '[SAFE.FALLBACK] Permission declined — using Deterministic Synthetic Sensor Stream';
+          resolvedConf = 86;
+        }
+      } else if (hasDO && matchMedia('(pointer:coarse)').matches) {
+        window.addEventListener('deviceorientation', onDeviceOrientation, { passive: true });
+        window.addEventListener('devicemotion', onDeviceMotion, { passive: true });
+        state.hardwareAttached = true;
+        resolvedStream = 'MOBILE_SENSOR_OPTIN';
+        resolvedNote = 'Coarse-pointer mobile orientation stream bound locally [LOCAL.EPHEMERAL] [NO.EXFIL]';
+        resolvedConf = 93;
+      } else {
+        resolvedStream = 'SYNTHETIC+POINTER';
+        resolvedNote = '[SAFE.FALLBACK] Desktop/No-Gyro detected — Deterministic Synthetic Stream + Pointer Fusion';
+        resolvedConf = 89;
+      }
+    } catch (_err) {
+      resolvedStream = 'SYNTHETIC';
+      resolvedNote = '[SAFE.FALLBACK] Deterministic Synthetic Sensor Stream engaged cleanly';
+      resolvedConf = 85;
+    }
+
+    state.sensorSource = resolvedStream;
+    state.confidence = resolvedConf;
+    syncTelemetryUI();
+
+    addLedgerEntry({
+      tag: 'SENSOR.READ',
+      text: `${resolvedNote} (CONF=${resolvedConf}%, DPR=${state.opticalDpr.toFixed(2)}x) [OPTICAL.BOUND<=2.5Hz]`,
+      kind: 'info'
+    });
+
+    await new Promise((r) => setTimeout(r, 240));
+
+    // Stage 4: EMIT.SCAN
+    setPipelineState('EMIT.SCAN');
+    for (let i = 0; i < 5; i++) state.layerPulses[i] = 0.85;
+
+    await new Promise((r) => setTimeout(r, 320));
+
+    // Stage 5: CUTFIN.COMMIT
+    executeCutfinCommit('Safe Emit-Scan verified & etched onto Z1 substrate');
+    sfx.playPass();
+  }
+
+  function triggerUnsafeNullblock(reasonText = 'Simulated 4.8 Hz optical flash & unconsented background poll') {
+    state.nullblocked = true;
+    state.attemptedHz = 4.8; // Exceeds 3 Hz threshold -> Caught and clamped by governor!
+    state.pulseHz = 0.0;     // Governor immediately zeroes flash modulation
+    state.confidence = 12;
+    detachAllSensorListeners();
+    state.sensorSource = 'SEALED_NULLBLOCK';
+
+    setPipelineState('NULLBLOCK');
+    sfx.playNullblock();
+    syncTelemetryUI();
+
+    addLedgerEntry({
+      tag: 'TRUSTGATE.NULLBLOCK',
+      text: `BLOCKED: ${reasonText}. Pulse clamped <2.5Hz, niche sealed, sensor poll rejected [SAFE.SENSOR]`,
+      kind: 'nullblock'
+    });
+  }
+
+  function triggerRevokeAndRest() {
+    detachAllSensorListeners();
+    state.amoledRest = true;
+    state.nullblocked = false;
+    state.userGestureVerified = false;
+    state.sensorSource = 'REVOKED_REST';
+    state.pulseHz = 0.35;
+    state.emissionPct = REST_EMISSION;
+    state.confidence = 0;
+
+    setPipelineState('REVOKE');
+    sfx.playRevoke();
+    syncTelemetryUI();
+
+    addLedgerEntry({
+      tag: 'REVOKE.KILLSWITCH',
+      text: 'All sensor listeners detached, volatile buffers zeroed, AMOLED emission dropped to 5% [NO.EXFIL]',
+      kind: 'commit'
+    });
+  }
+
+  // 6. Persistent Offscreen Z1 Etch CanvasTexture (1024x1024)
+  const etchCanvas = document.createElement('canvas');
+  etchCanvas.width = 1024;
+  etchCanvas.height = 1024;
+  const eCtx = etchCanvas.getContext('2d');
+  let etchTexture = null;
+
+  function clearZ1Substrate() {
+    eCtx.clearRect(0, 0, 1024, 1024);
+    eCtx.strokeStyle = 'rgba(115, 234, 212, 0.16)';
+    eCtx.lineWidth = 1.5;
+    eCtx.beginPath();
+    [150, 280, 410].forEach((r) => {
+      eCtx.moveTo(512 + r, 512);
+      eCtx.arc(512, 512, r, 0, Math.PI * 2);
+    });
+    eCtx.moveTo(64, 512); eCtx.lineTo(960, 512);
+    eCtx.moveTo(512, 64); eCtx.lineTo(512, 960);
+    eCtx.stroke();
+
+    eCtx.font = 'bold 16px ui-monospace, monospace';
+    eCtx.fillStyle = 'rgba(115, 234, 212, 0.36)';
+    eCtx.fillText('Z1 // SAFE-SENSOR TOMOGRAPHIC ETCH [LOCAL.EPHEMERAL]', 44, 48);
+
+    state.etchMarks = 0;
+    if (etchTexture) etchTexture.needsUpdate = true;
+  }
+
+  function stampZ1EtchRing(isCommit = false) {
+    state.etchMarks += 1;
+    const cx = 512 + Math.sin(state.smoothTiltZ * 3.0) * 150;
+    const cy = 512 + Math.sin(state.smoothTiltX * 3.0) * 150;
+    const r = isCommit ? (60 + (state.commits % 6) * 38) : (30 + ((state.scanPhase * 240) % 240));
+
+    eCtx.save();
+    eCtx.strokeStyle = isCommit ? 'rgba(240, 205, 104, 0.78)' : 'rgba(115, 234, 212, 0.28)';
+    eCtx.lineWidth = isCommit ? 2.6 : 1.2;
+    eCtx.beginPath();
+    eCtx.arc(cx, cy, r, 0, Math.PI * 2);
+    eCtx.stroke();
+
+    if (isCommit) {
+      eCtx.fillStyle = '#f0cd68';
+      eCtx.font = 'bold 14px ui-monospace, monospace';
+      eCtx.fillText(`#CUTFIN-${String(state.commits).padStart(3, '0')} [${state.sensorSource}]`, cx + 14, cy - 10);
+    }
+    eCtx.restore();
+
+    if (etchTexture) etchTexture.needsUpdate = true;
+  }
+
+  function executeCutfinCommit(noteMsg = 'Manual CUTFIN tomographic slice committed') {
+    if (state.nullblocked) return;
+    state.commits += 1;
+    state.cutfinFlash = 1.0;
+    for (let i = 0; i < 5; i++) state.layerPulses[i] = 1.0;
+    setPipelineState('CUTFIN.COMMIT');
+    stampZ1EtchRing(true);
+    spawnCutfinRing();
+    sfx.playCommit();
+    syncTelemetryUI();
+
+    addLedgerEntry({
+      tag: `CUTFIN #${String(state.commits).padStart(4, '0')}`,
+      text: `${noteMsg} · CONF=${Math.round(state.confidence)}% [SAFE.SENSOR] [LOCAL.EPHEMERAL]`,
+      kind: 'commit'
+    });
+  }
+
+  // 7. Three.js 3D Holographic Emit-Scan & Z0-Z4 Stack (with Graceful 2D Canvas Fallback)
+  let webglAvailable = true;
+  let renderer, scene, camera;
+  let emitterConeMat, stackLayers = [], holoGroup, coralGroup, swarmIco, cliffeGroup, cliffeTail = [];
+  let zSliceMesh, radialMesh, sphereMesh, shieldSphere;
+  const shockwaves = [];
+
+  const camOrbit = {
+    theta: 0.64,
+    phi: 1.06,
+    dist: 13.8,
+    targetTheta: 0.64,
+    targetPhi: 1.06,
+    targetDist: 13.8,
+    dragging: false,
+    lastX: 0,
+    lastY: 0
+  };
+
+  clearZ1Substrate();
+
+  try {
+    if (typeof THREE === 'undefined') throw new Error('Three.js unavailable');
+    const glCanvas = $('#gl-canvas');
+    renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x000000);
+    scene.fog = new THREE.FogExp2(0x000000, 0.022);
+
+    camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 160);
+
+    scene.add(new THREE.AmbientLight(0x244a42, 1.1));
+    const mintPt = new THREE.PointLight(0x73ead4, 2.2, 26);
+    mintPt.position.set(3, 5, 4);
+    scene.add(mintPt);
+    const goldPt = new THREE.PointLight(0xf0cd68, 1.7, 24);
+    goldPt.position.set(-3, -2, -3);
+    scene.add(goldPt);
+
+    // Bottom Volumetric Emitter Ring & Cone
+    const emitterBase = new THREE.Group();
+    emitterBase.position.y = -2.65;
+    scene.add(emitterBase);
+
+    [
+      { r: 2.25, t: 0.045, c: 0x73ead4 },
+      { r: 1.62, t: 0.032, c: 0xa88cff },
+      { r: 0.98, t: 0.050, c: 0xf0cd68 }
+    ].forEach((cfg) => {
+      const torus = new THREE.Mesh(
+        new THREE.TorusGeometry(cfg.r, cfg.t, 12, 84),
+        new THREE.MeshBasicMaterial({ color: cfg.c, transparent: true, opacity: 0.80 })
+      );
+      torus.rotation.x = Math.PI * 0.5;
+      emitterBase.add(torus);
+    });
+
+    emitterConeMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uGain: { value: 0.85 },
+        uColor: { value: new THREE.Color(0x73ead4) }
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        varying vec2 vUv;
+        uniform float uTime;
+        uniform float uGain;
+        uniform vec3 uColor;
+        void main() {
+          float fade = (1.0 - vUv.y) * smoothstep(0.0, 0.14, vUv.y);
+          float ribs = 0.5 + 0.5 * sin(vUv.x * 50.265 + uTime * 1.2);
+          float alpha = fade * (0.04 + ribs * 0.05) * uGain;
+          gl_FragColor = vec4(uColor, clamp(alpha, 0.0, 0.34));
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending
+    });
+
+    const coneMesh = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 1.05, 5.3, 56, 1, true), emitterConeMat);
+    coneMesh.position.y = 2.65;
+    emitterBase.add(coneMesh);
+
+    // Z0-Z4 Stratified Translucent Acrylic Stack
+    etchTexture = new THREE.CanvasTexture(etchCanvas);
+    const LAYER_META = [
+      { z: 0, y: -2.05, size: 5.9, col: 0x73ead4 },
+      { z: 1, y: -1.02, size: 5.6, col: 0x73d59f },
+      { z: 2, y:  0.00, size: 5.3, col: 0x73ead4 },
+      { z: 3, y:  1.02, size: 5.0, col: 0xa88cff },
+      { z: 4, y:  2.05, size: 4.7, col: 0xf0cd68 }
+    ];
+
+    LAYER_META.forEach((lm, idx) => {
+      const planeMat = new THREE.MeshBasicMaterial({
+        color: lm.col,
+        transparent: true,
+        opacity: 0.06,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+      const plane = new THREE.Mesh(new THREE.PlaneGeometry(lm.size, lm.size), planeMat);
+      plane.rotation.x = -Math.PI * 0.5;
+      plane.position.y = lm.y;
+
+      const rim = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(lm.size, 0.02, lm.size)),
+        new THREE.LineBasicMaterial({ color: lm.col, transparent: true, opacity: 0.48 })
+      );
+      rim.rotation.x = Math.PI * 0.5;
+      plane.add(rim);
+
+      if (idx === 1) {
+        const etchOverlay = new THREE.Mesh(
+          new THREE.PlaneGeometry(lm.size * 0.96, lm.size * 0.96),
+          new THREE.MeshBasicMaterial({
+            map: etchTexture,
+            transparent: true,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+            blending: THREE.AdditiveBlending
+          })
+        );
+        etchOverlay.position.z = 0.02;
+        plane.add(etchOverlay);
+      } else if (idx === 3) {
+        const noteRing = new THREE.Mesh(
+          new THREE.TorusGeometry(1.55, 0.02, 8, 64),
+          new THREE.MeshBasicMaterial({ color: 0xa88cff, transparent: true, opacity: 0.55 })
+        );
+        noteRing.position.z = 0.02;
+        plane.add(noteRing);
+      } else if (idx === 4) {
+        const crown = new THREE.Mesh(
+          new THREE.TorusGeometry(1.05, 0.028, 10, 56),
+          new THREE.MeshBasicMaterial({ color: 0xf0cd68, transparent: true, opacity: 0.72 })
+        );
+        crown.position.z = 0.03;
+        plane.add(crown);
+      }
+
+      scene.add(plane);
+      stackLayers.push({ ...lm, plane, planeMat, rimMat: rim.material });
+    });
+
+    // Central Undeniable Hologram: CrystalHue Mosscoral + Swarm Icosahedron + Orbiting CLIFFE Wisp
+    holoGroup = new THREE.Group();
+    scene.add(holoGroup);
+
+    // Procedural CrystalHue Mosscoral Arches & Crystal Spires
+    coralGroup = new THREE.Group();
+    const coralMat = new THREE.MeshStandardMaterial({
+      color: 0xdcebe6,
+      emissive: 0x26665a,
+      emissiveIntensity: 0.55,
+      roughness: 0.45
+    });
+    for (let a = 0; a < 3; a++) {
+      const arch = new THREE.Mesh(
+        new THREE.TorusGeometry(1.22 - a * 0.16, 0.11, 10, 36, Math.PI),
+        coralMat
+      );
+      arch.rotation.y = (Math.PI * 2 * a) / 3;
+      arch.position.y = -0.65;
+      coralGroup.add(arch);
+    }
+    // Luminous CrystalHue Growth Spires
+    for (let s = 0; s < 6; s++) {
+      const ang = (Math.PI * 2 * s) / 6;
+      const spire = new THREE.Mesh(
+        new THREE.ConeGeometry(0.12, 0.62 + (s % 2) * 0.22, 5),
+        new THREE.MeshBasicMaterial({
+          color: s % 2 === 0 ? 0x73ead4 : 0xf0cd68,
+          transparent: true,
+          opacity: 0.85
+        })
+      );
+      spire.position.set(Math.cos(ang) * 0.68, 0.35 + (s % 2) * 0.18, Math.sin(ang) * 0.68);
+      spire.rotation.z = -Math.cos(ang) * 0.26;
+      spire.rotation.x = Math.sin(ang) * 0.26;
+      coralGroup.add(spire);
+    }
+    holoGroup.add(coralGroup);
+
+    // Floating Golden Swarm Icosahedron Core
+    swarmIco = new THREE.Group();
+    swarmIco.position.y = 0.55;
+    const outerIco = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(0.68, 0),
+      new THREE.MeshBasicMaterial({ color: 0xf0cd68, wireframe: true, transparent: true, opacity: 0.88 })
+    );
+    const innerOct = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.34, 0),
+      new THREE.MeshBasicMaterial({ color: 0x73ead4, transparent: true, opacity: 0.78 })
+    );
+    swarmIco.add(outerIco, innerOct);
+    holoGroup.add(swarmIco);
+
+    // Orbiting CLIFFE 11:11 Companion Wisp
+    cliffeGroup = new THREE.Group();
+    const wispHead = new THREE.Mesh(
+      new THREE.SphereGeometry(0.18, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xf0cd68 })
+    );
+    const wispHalo = new THREE.Mesh(
+      new THREE.TorusGeometry(0.32, 0.018, 8, 32),
+      new THREE.MeshBasicMaterial({ color: 0xa88cff, transparent: true, opacity: 0.78 })
+    );
+    wispHalo.rotation.x = Math.PI * 0.35;
+    cliffeGroup.add(wispHead, wispHalo);
+
+    for (let t = 0; t < 6; t++) {
+      const seg = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11 * (1 - t * 0.13), 8, 8),
+        new THREE.MeshBasicMaterial({
+          color: t % 2 === 0 ? 0xa88cff : 0x73ead4,
+          transparent: true,
+          opacity: 0.55 - t * 0.07
+        })
+      );
+      cliffeGroup.add(seg);
+      cliffeTail.push(seg);
+    }
+    scene.add(cliffeGroup);
+
+    // Active Tomographic EMIT-SCAN Laser Sheets (Z-SLICE, RADIAL, SPHERE)
+    zSliceMesh = new THREE.Group();
+    const zSheet = new THREE.Mesh(
+      new THREE.PlaneGeometry(5.3, 5.3),
+      new THREE.MeshBasicMaterial({
+        color: 0x73ead4,
+        transparent: true,
+        opacity: 0.14,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      })
+    );
+    zSheet.rotation.x = -Math.PI * 0.5;
+    const zRim = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(5.3, 0.02, 5.3)),
+      new THREE.LineBasicMaterial({ color: 0x73ead4, transparent: true, opacity: 0.9 })
+    );
+    zSliceMesh.add(zSheet, zRim);
+    scene.add(zSliceMesh);
+
+    radialMesh = new THREE.Group();
+    const rSheet = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.8, 4.4),
+      new THREE.MeshBasicMaterial({
+        color: 0x73ead4,
+        transparent: true,
+        opacity: 0.16,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      })
+    );
+    rSheet.position.x = 1.4;
+    radialMesh.add(rSheet);
+    radialMesh.visible = false;
+    scene.add(radialMesh);
+
+    sphereMesh = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.0, 2),
+      new THREE.MeshBasicMaterial({ color: 0x73ead4, wireframe: true, transparent: true, opacity: 0.34 })
+    );
+    sphereMesh.visible = false;
+    scene.add(sphereMesh);
+
+    // TrustGate NULLBLOCK Sealed Niche Shield
+    shieldSphere = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(2.15, 2),
+      new THREE.MeshBasicMaterial({ color: 0xda737a, wireframe: true, transparent: true, opacity: 0.0 })
+    );
+    scene.add(shieldSphere);
+
+  } catch (_webglErr) {
+    webglAvailable = false;
+    document.body.classList.add('fallback-mode');
+  }
+
+  function spawnCutfinRing() {
+    if (!webglAvailable || !scene) return;
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.25, 0.38, 56),
+      new THREE.MeshBasicMaterial({ color: 0xf0cd68, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
+    );
+    ring.rotation.x = -Math.PI * 0.5;
+    ring.position.y = state.scanMode === 'Z-SLICE' ? state.sliceY : 0;
+    scene.add(ring);
+    shockwaves.push({ mesh: ring, life: 0.75, maxLife: 0.75 });
+  }
+
+  // 8. Graceful 2D Canvas Fallback Renderer (if WebGL is disabled)
+  const fbCanvas = $('#fallback-canvas');
+  const fbCtx = fbCanvas.getContext('2d');
+
+  function render2DFallback() {
+    const w = (fbCanvas.width = window.innerWidth);
+    const h = (fbCanvas.height = window.innerHeight);
+    fbCtx.fillStyle = '#000000';
+    fbCtx.fillRect(0, 0, w, h);
+
+    const cx = w * 0.5;
+    const cy = h * 0.52;
+    for (let i = 0; i < 5; i++) {
+      const y = cy + (2 - i) * 44;
+      fbCtx.strokeStyle = i === 4 ? '#f0cd68' : '#73ead4';
+      fbCtx.globalAlpha = state.amoledRest ? 0.15 : 0.48;
+      fbCtx.strokeRect(cx - 160 + i * 8, y - 24, 320 - i * 16, 48);
+    }
+    fbCtx.globalAlpha = 1;
+    fbCtx.beginPath();
+    fbCtx.arc(cx, cy - 20, 48, 0, Math.PI * 2);
+    fbCtx.strokeStyle = state.nullblocked ? '#da737a' : '#f0cd68';
+    fbCtx.stroke();
+  }
+
+  // 9. Pointer Orbit, Zoom & Pointer-Tilt Sensor Fusion
+  const stageEl = $('#stage-wrap');
+  stageEl.addEventListener('pointerdown', (e) => {
+    sfx.init();
+    camOrbit.dragging = true;
+    camOrbit.lastX = e.clientX;
+    camOrbit.lastY = e.clientY;
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    // Normalized pointer coordinates gently feed synthetic/pointer tilt fusion
+    const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+    const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+    state.pointerTiltZ = nx * 0.22;
+    state.pointerTiltX = ny * 0.22;
+
+    if (!camOrbit.dragging) return;
+    const dx = e.clientX - camOrbit.lastX;
+    const dy = e.clientY - camOrbit.lastY;
+    camOrbit.lastX = e.clientX;
+    camOrbit.lastY = e.clientY;
+    camOrbit.targetTheta -= dx * 0.0065;
+    camOrbit.targetPhi = Math.max(0.24, Math.min(Math.PI - 0.24, camOrbit.targetPhi - dy * 0.006));
+  });
+
+  window.addEventListener('pointerup', () => {
+    camOrbit.dragging = false;
+  });
+
+  stageEl.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    camOrbit.targetDist = Math.max(7.0, Math.min(28.0, camOrbit.targetDist + e.deltaY * 0.012));
+  }, { passive: false });
+
+  // 10. UI Button & Form Event Bindings
+  $('#btn-attempt-scan').addEventListener('click', () => {
+    attemptSafeEmitScan();
+  });
+
+  $('#btn-unsafe-spike').addEventListener('click', () => {
+    triggerUnsafeNullblock();
+  });
+
+  $('#btn-revoke-rest').addEventListener('click', () => {
+    triggerRevokeAndRest();
+  });
+
+  $('#btn-cutfin-burst').addEventListener('click', () => {
+    if (state.nullblocked) {
+      addLedgerEntry({
+        tag: 'COMMIT.DENIED',
+        text: 'Cannot commit while NULLBLOCK is active — click ATTEMPT SAFE EMIT-SCAN to re-verify guardrails.',
+        kind: 'nullblock'
+      });
+      return;
+    }
+    executeCutfinCommit('Operator CUTFIN burst etched');
+  });
+
+  $('#btn-clear-etch').addEventListener('click', () => {
+    clearZ1Substrate();
+    addLedgerEntry({
+      tag: 'Z1.CLEAR',
+      text: 'Cleared persistent Z1 tomographic etch canvas [LOCAL.EPHEMERAL]',
+      kind: 'info'
+    });
+  });
+
+  // Scan Mode Switcher
+  document.querySelectorAll('[data-scan]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.scanMode = btn.dataset.scan;
+      document.querySelectorAll('[data-scan]').forEach((b) => b.classList.toggle('active-mint', b === btn));
+      if (webglAvailable) {
+        zSliceMesh.visible = state.scanMode === 'Z-SLICE';
+        radialMesh.visible = state.scanMode === 'RADIAL';
+        sphereMesh.visible = state.scanMode === 'SPHERE';
+      }
+      $('#tag-scan').textContent = `EMIT.SCAN // ${state.scanMode}`;
+    });
+  });
+
+  // Z0-Z4 Stack Posture Switcher
+  function setPosture(idx) {
+    state.posture = ((idx % 3) + 3) % 3;
+    document.querySelectorAll('[data-posture]').forEach((b) => {
+      b.classList.toggle('active-mint', Number(b.dataset.posture) === state.posture);
+    });
+  }
+  document.querySelectorAll('[data-posture]').forEach((btn) => {
+    btn.addEventListener('click', () => setPosture(Number(btn.dataset.posture)));
+  });
+
+  // Observation Form & Quick-Tag Chips
+  const obsInput = $('#obs-input');
+  document.querySelectorAll('.tag-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const tag = chip.dataset.tag;
+      const cur = obsInput.value.trim();
+      if (!cur.includes(tag)) {
+        obsInput.value = cur ? `${cur} ${tag}` : `${tag} `;
+      }
+      obsInput.focus();
+    });
+  });
+
+  $('#obs-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = obsInput.value.trim();
+    if (!val) return;
+    const isPersisted = PERSIST_RE.test(val);
+    addLedgerEntry({
+      tag: isPersisted ? 'OBS.PERSIST' : 'OBS.NOTE',
+      text: val,
+      kind: isPersisted ? 'commit' : 'info',
+      persisted: isPersisted
+    });
+    obsInput.value = '';
+    sfx.playPass();
+  });
+
+  // Filter Tabs & Session Reset (Preserves Zz[persist] entries!)
+  document.querySelectorAll('[data-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.filter = btn.dataset.filter;
+      document.querySelectorAll('[data-filter]').forEach((b) => b.classList.toggle('active-mint', b === btn));
+      renderLedger();
+    });
+  });
+
+  $('#btn-reset-session').addEventListener('click', () => {
+    const survivors = state.entries.filter((e) => e.persisted);
+    const purgedCount = state.entries.length - survivors.length;
+
+    state.nullblocked = false;
+    state.amoledRest = false;
+    state.commits = 0;
+    state.pulseHz = 1.20;
+    state.emissionPct = 26;
+    clearZ1Substrate();
+    setPipelineState('IDLE.OBSERVE');
+
+    state.entries = survivors;
+    addLedgerEntry({
+      tag: 'SESSION.RESET',
+      text: `Purged ${purgedCount} ephemeral logs; retained ${survivors.length} Zz[persist] observation(s).`,
+      kind: 'info'
+    });
+    syncTelemetryUI();
+  });
+
+  // Safe Sensor Use Manifest Toggle & Clipboard Copy (execCommand fallback safe for iframes)
+  $('#btn-toggle-manifest').addEventListener('click', () => {
+    const body = $('#manifest-body');
+    const hidden = body.classList.toggle('hidden');
+    $('#btn-toggle-manifest').textContent = hidden
+      ? '▸ SAFE SENSOR USE MANIFEST (POLICY & TAGS)'
+      : '▾ SAFE SENSOR USE MANIFEST (POLICY & TAGS)';
+  });
+
+  $('#btn-copy-manifest').addEventListener('click', () => {
+    const text = $('#manifest-text').textContent;
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+    } catch (_e) {
+      // Fallback ignored safely
+    }
+    document.body.removeChild(ta);
+
+    const fb = $('#copy-feedback');
+    fb.classList.remove('hidden');
+    setTimeout(() => fb.classList.add('hidden'), 2600);
+
+    addLedgerEntry({
+      tag: 'MANIFEST.COPY',
+      text: 'Copied Safe-Sensor Use Notice & Policy Tags [SAFE.SENSOR] [NO.EXFIL]',
+      kind: 'info'
+    });
+  });
+
+  // Collapsible Drawers
+  document.querySelectorAll('[data-collapse]').forEach((head) => {
+    head.addEventListener('click', () => {
+      const panel = document.getElementById(head.dataset.collapse);
+      const body = panel.querySelector('.drawer-body');
+      const icon = head.querySelector('.toggle-icon');
+      const isHidden = body.classList.toggle('hidden');
+      icon.textContent = isHidden ? '[+]' : '[−]';
+    });
+  });
+
+  // Footer Camera & Audio Buttons
+  $('#btn-reset-cam').addEventListener('click', () => {
+    camOrbit.targetTheta = 0.64;
+    camOrbit.targetPhi = 1.06;
+    camOrbit.targetDist = 13.8;
+  });
+
+  $('#btn-sfx').addEventListener('click', (e) => {
+    const on = sfx.toggle();
+    e.currentTarget.textContent = on ? 'SFX: ON' : 'SFX: OFF';
+    e.currentTarget.classList.toggle('active-mint', on);
+  });
+
+  // Keyboard Shortcuts
+  window.addEventListener('keydown', (e) => {
+    if (document.activeElement === obsInput) return;
+    if (e.key === '1') setPosture(0);
+    else if (e.key === '2') setPosture(1);
+    else if (e.key === '3') setPosture(2);
+    else if (e.code === 'Space') {
+      e.preventDefault();
+      $('#btn-cutfin-burst').click();
+    }
+  });
+
+  // 11. 3D -> 2D Screen Callout Projection
+  function updateCallouts() {
+    const wrap = $('#callouts');
+    if (!webglAvailable || state.amoledRest) {
+      wrap.style.opacity = '0';
+      return;
+    }
+    wrap.style.opacity = '1';
+
+    const proj = new THREE.Vector3();
+    const place = (id, x, y, z) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      proj.set(x, y, z).project(camera);
+      if (proj.z > 1) {
+        el.style.opacity = '0';
+        return;
+      }
+      const sx = (proj.x * 0.5 + 0.5) * window.innerWidth;
+      const sy = (-proj.y * 0.5 + 0.5) * window.innerHeight;
+      el.style.opacity = '0.88';
+      el.style.left = `${sx}px`;
+      el.style.top = `${sy}px`;
+    };
+
+    place('tag-scan', -2.6, state.scanMode === 'Z-SLICE' ? state.sliceY : 0.2, 2.4);
+    place('tag-holo', 0, 1.45, 0);
+    place('tag-cliffe', cliffeGroup.position.x, cliffeGroup.position.y + 0.35, cliffeGroup.position.z);
+    place('tag-z1', 2.7, stackLayers[1].plane.position.y, 2.1);
+  }
+
+  // 12. Main Photosensitivity-Governed Render & Simulation Loop
+  let lastNow = performance.now();
+
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = Math.min((now - lastNow) / 1000, 0.05);
+    lastNow = now;
+    state.elapsed += dt;
+
+    // ENFORCED PHOTOSENSITIVITY & AMOLED SAFETY GOVERNOR:
+    // Hard-clamp optical pulse frequency strictly <= 2.5 Hz (< 3.0 Hz threshold)
+    const safeHz = state.nullblocked ? 0.0 : Math.min(SAFE_MAX_HZ, Math.max(0.25, state.pulseHz));
+    const harmonicPulse = 0.5 + 0.5 * Math.sin(state.elapsed * Math.PI * 2 * safeHz);
+
+    // Budget AMOLED emission strictly <= 34% (or 5% in AMOLED REST)
+    state.emissionPct = state.amoledRest
+      ? REST_EMISSION
+      : Math.min(SAFE_MAX_EMISSION, Math.round(21 + harmonicPulse * 9 + state.cutfinFlash * 4));
+
+    state.cutfinFlash = Math.max(0, state.cutfinFlash - dt * 1.6);
+
+    // Smooth Sensor Fusion: Hardware Gyro OR Deterministic Harmonic Simulator + Pointer
+    let targetTiltX = 0;
+    let targetTiltZ = 0;
+
+    if (state.amoledRest || state.nullblocked) {
+      targetTiltX = 0;
+      targetTiltZ = 0;
+    } else if (state.sensorSource === 'HARDWARE_GYRO') {
+      targetTiltX = THREE.MathUtils.degToRad(state.rawBeta) * 0.45;
+      targetTiltZ = THREE.MathUtils.degToRad(state.rawGamma) * 0.45;
+    } else {
+      // Deterministic Harmonic Simulator blended with subtle pointer vector
+      const simX = Math.sin(state.elapsed * 0.65) * 0.14;
+      const simZ = Math.cos(state.elapsed * 0.48) * 0.14;
+      targetTiltX = simX + state.pointerTiltX * 0.65;
+      targetTiltZ = simZ + state.pointerTiltZ * 0.65;
+    }
+
+    state.smoothTiltX += (targetTiltX - state.smoothTiltX) * Math.min(1, dt * 5.0);
+    state.smoothTiltZ += (targetTiltZ - state.smoothTiltZ) * Math.min(1, dt * 5.0);
+
+    if (!webglAvailable) {
+      render2DFallback();
+      return;
+    }
+
+    // Smooth Camera Orbit
+    camOrbit.theta += (camOrbit.targetTheta - camOrbit.theta) * Math.min(1, dt * 8);
+    camOrbit.phi += (camOrbit.targetPhi - camOrbit.phi) * Math.min(1, dt * 8);
+    camOrbit.dist += (camOrbit.targetDist - camOrbit.dist) * Math.min(1, dt * 8);
+
+    const sinP = Math.sin(camOrbit.phi);
+    camera.position.set(
+      camOrbit.dist * sinP * Math.sin(camOrbit.theta),
+      camOrbit.dist * Math.cos(camOrbit.phi),
+      camOrbit.dist * sinP * Math.cos(camOrbit.theta)
+    );
+    camera.lookAt(0, 0, 0);
+
+    // Volumetric Emitter Gain & Color
+    const visualGain = state.amoledRest ? 0.15 : (0.72 + harmonicPulse * 0.25);
+    emitterConeMat.uniforms.uTime.value = state.elapsed;
+    emitterConeMat.uniforms.uGain.value = visualGain;
+    emitterConeMat.uniforms.uColor.value.setHex(state.nullblocked ? 0xda737a : 0x73ead4);
+
+    // Z0-Z4 Stratified Acrylic Stack Postures (1 STACK, 2 FAN, 3 FOLD)
+    stackLayers.forEach((layer, idx) => {
+      state.layerPulses[idx] = Math.max(0, state.layerPulses[idx] - dt * 1.5);
+      let tx = 0;
+      let ty = layer.y;
+      let rx = -Math.PI * 0.5 + state.smoothTiltX * 0.22;
+      let rz = state.smoothTiltZ * 0.22;
+      let sc = 1.0;
+
+      if (state.posture === 1) {
+        // FAN
+        tx = (idx - 2) * 1.05;
+        ty = layer.y * 0.68;
+        rx += (idx - 2) * 0.12;
+      } else if (state.posture === 2) {
+        // FOLD
+        ty = (idx - 2) * 0.24;
+        sc = 0.84;
+      }
+
+      layer.plane.position.x += (tx - layer.plane.position.x) * Math.min(1, dt * 6.5);
+      layer.plane.position.y += (ty - layer.plane.position.y) * Math.min(1, dt * 6.5);
+      layer.plane.rotation.x += (rx - layer.plane.rotation.x) * Math.min(1, dt * 6.5);
+      layer.plane.rotation.z += (rz - layer.plane.rotation.z) * Math.min(1, dt * 6.5);
+      layer.plane.scale.setScalar(sc);
+
+      layer.planeMat.opacity = (state.amoledRest ? 0.015 : 0.055) + state.layerPulses[idx] * 0.12;
+      layer.rimMat.opacity = (state.amoledRest ? 0.14 : 0.46) + state.layerPulses[idx] * 0.4;
+    });
+
+    // Advance Tomographic EMIT-SCAN Sheet & Apply Safe-Sensor Tilt Vector
+    if (!state.amoledRest && !state.nullblocked) {
+      state.scanPhase = (state.scanPhase + dt * 0.22) % 1.0;
+      if (Math.random() < 0.08) stampZ1EtchRing(false);
+    }
+
+    state.sliceY = -2.0 + state.scanPhase * 4.0;
+    state.radialAngle = state.scanPhase * Math.PI * 2;
+    state.sphereRadius = 0.35 + state.scanPhase * 2.35;
+
+    zSliceMesh.position.y = state.sliceY;
+    zSliceMesh.rotation.x = state.smoothTiltX;
+    zSliceMesh.rotation.z = state.smoothTiltZ;
+
+    radialMesh.rotation.y = state.radialAngle;
+    radialMesh.rotation.z = state.smoothTiltZ * 0.5;
+
+    sphereMesh.scale.setScalar(state.sphereRadius);
+    scanSheetVisibility();
+
+    // Animate Central Undeniable Hologram & CLIFFE Wisp
+    const motionScale = state.amoledRest ? 0.15 : 1.0;
+    holoGroup.rotation.y += dt * 0.28 * motionScale;
+    holoGroup.rotation.x = state.smoothTiltX * 0.35;
+    holoGroup.rotation.z = state.smoothTiltZ * 0.35;
+
+    swarmIco.rotation.x += dt * 0.85 * motionScale;
+    swarmIco.rotation.y -= dt * 1.10 * motionScale;
+
+    const wAng = state.elapsed * 1.05 * motionScale;
+    const wR = 1.95 + Math.sin(state.elapsed * 1.4) * 0.2;
+    cliffeGroup.position.set(
+      Math.cos(wAng) * wR,
+      0.85 + Math.sin(state.elapsed * 1.8) * 0.24,
+      Math.sin(wAng) * wR
+    );
+    cliffeTail.forEach((seg, i) => {
+      const lag = (i + 1) * 0.15;
+      const a = wAng - lag;
+      seg.position.set(
+        Math.cos(a) * wR - cliffeGroup.position.x,
+        Math.sin((state.elapsed - lag * 0.4) * 1.8) * 0.24 - Math.sin(state.elapsed * 1.8) * 0.24,
+        Math.sin(a) * wR - cliffeGroup.position.z
+      );
+    });
+
+    // TrustGate NULLBLOCK Shield Visibility
+    const targetShieldOp = state.nullblocked ? 0.36 : 0.0;
+    shieldSphere.material.opacity += (targetShieldOp - shieldSphere.material.opacity) * Math.min(1, dt * 8);
+    shieldSphere.rotation.y -= dt * 0.5;
+
+    // Shockwaves Decay
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      const sw = shockwaves[i];
+      sw.life -= dt;
+      if (sw.life <= 0) {
+        scene.remove(sw.mesh);
+        shockwaves.splice(i, 1);
+        continue;
+      }
+      const p = 1 - sw.life / sw.maxLife;
+      sw.mesh.scale.setScalar(1 + p * 12);
+      sw.mesh.material.opacity = (1 - p) * 0.85;
+    }
+
+    if (Math.floor(state.elapsed * 10) % 3 === 0) {
+      syncTelemetryUI();
+    }
+    updateCallouts();
+    renderer.render(scene, camera);
+  }
+
+  function scanSheetVisibility() {
+    if (!webglAvailable) return;
+    const hideAll = state.amoledRest || state.nullblocked;
+    zSliceMesh.visible = !hideAll && state.scanMode === 'Z-SLICE';
+    radialMesh.visible = !hideAll && state.scanMode === 'RADIAL';
+    sphereMesh.visible = !hideAll && state.scanMode === 'SPHERE';
+  }
+
+  window.addEventListener('resize', () => {
+    if (!webglAvailable) return;
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // Boot Seed Entries
+  addLedgerEntry({
+    tag: 'SAFE.POLICY',
+    text: 'Safe Sensor Membrane armed: opt-in gesture required, optical pulse <=2.5Hz, AMOLED <=34% [SAFE.SENSOR] [NO.EXFIL] Zz[persist]',
+    kind: 'commit',
+    persisted: true
+  });
+  addLedgerEntry({
+    tag: 'IDLE.OBSERVE',
+    text: 'Running deterministic synthetic harmonic stream. Click ATTEMPT SAFE EMIT-SCAN to run guardrail check.',
+    kind: 'info'
+  });
+
+  syncTelemetryUI();
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+﻿Universal Android Global AMOLED (#000000) Engineering Prompt Bundle
+This prompt bundle contains modular, ready-to-deploy system and task prompts designed for AI coding assistants, terminal agents (Termux / ADB automation), Android framework engineers, and root module builders. Each prompt enforces deterministic sRGB(0,0,0) pixel shutoff across all four layers of the Android graphics stack without breaking UI legibility or Hardware Composer (HWC) offload.
+How to Use This Bundle
+* Placeholders: Replace bracketed variables like [ANDROID_VERSION], [OEM_SKIN], or [PRIVILEGE_LEVEL] before running, or leave them as auto-detect instructions if running inside an interactive terminal/coding agent.
+* Chaining: Start with Prompt 1 (Master Diagnostic & Strategy) to audit a target device, then run the specific execution prompts (Prompts 2–7) corresponding to your privilege level or codebase.
+Prompt 1: Master Device Diagnostic & Universal Strategy Generator (Any Android Device)
+Use case: Paste into an AI assistant paired with ADB/Termux or give it your phone model, OS version, and privilege level (No-Root ADB, Shizuku, or Magisk/KernelSU) to generate an exact, zero-brick global #000000 execution plan.
+Act as a Principal Android Graphics & Display Systems Engineer. Generate a deterministic, device-specific Global AMOLED True-Black (#000000) deployment pipeline for the following target environment:
+
+- Device / SoC: [e.g., Pixel 9 / Galaxy S25 / Snapdragon 8 Gen 3 / Generic Android]
+- Android Version & Skin: [e.g., Android 15/16 AOSP, One UI 7, HyperOS, OxygenOS]
+- Privilege Tier: [Non-Root Wireless ADB / Shizuku (UID 2000) / Root (Magisk or KernelSU)]
+
+Your output MUST cover all four graphics layers strictly compatible with my Privilege Tier:
+1. Dynamic Monet / Fabricated RRO Layer: Exact `settings`, `cmd uimode`, `contrast_level`, and `cmd overlay` / FRRO token mappings (`system_neutral1_*` and `system_neutral2_*`) to eliminate #121212–#1E1E1E surfaces and pastel wallpaper tinting.
+2. SystemUI & Window Compositor Layer: Exact flags and OEM overlay strategies to kill real-time Gaussian/Kawase frosted-glass window blurs (`accessibility_reduce_transparency`), grey Quick Settings panels, and wallpaper dim scrims.
+3. Hardware UI (`libhwui`) & WebView Layer: How to enforce GPU draw-time dark inversion for legacy light-only apps and configure Chromium/Gecko engines for #000000 DOM backgrounds.
+4. SurfaceFlinger / Display Pipeline Layer (If Rooted) OR Fallback Workarounds (If Non-Rooted): Safe 4x4 homogeneous color matrix black-floor clamping (`service call SurfaceFlinger 1015`) with an instant media/HDR bypass toggle, OR per-app non-root alternatives.
+5. Rollback & Safety Script: Provide a clean 1-command revert script that restores stock rendering immediately without data loss.
+
+Do not give generic "enable dark mode" advice. Every command and token must target verifiable `RGB(0,0,0)` subpixel shutoff.
+
+Prompt 2: Non-Root Universal ADB / Termux One-Shot Script Generator
+Use case: Generate an automated POSIX shell script runnable via PC adb shell or on-device Termux + Wireless Debugging / Shizuku (rish) that maximizes #000000 pixel-off ratio without unlocking the bootloader.
+Write a production-grade, POSIX-compliant `sh` script compatible with standard Android `toybox` (`adb shell` or Shizuku `rish`) for Android 12 through Android 16+ that enforces maximum system-wide AMOLED True-Black (#000000) without root.
+
+Requirements:
+1. Pre-flight check: Detect Android SDK version (`ro.build.version.sdk`), OEM (`ro.product.manufacturer`), and verify `shell` (UID 2000) permissions.
+2. Backup state: Save current values of `ui_night_mode`, `contrast_level`, `accessibility_reduce_transparency`, and `theme_customization_overlay_packages` to `/sdcard/amoled_backup_state.txt` before mutating anything.
+3. Lock Night & High Contrast:
+  - Force permanent night mode (`cmd uimode night yes` and `settings put secure ui_night_mode 2`).
+  - If SDK >= 34, set `settings put secure contrast_level 1.0`.
+4. Suppress Compositor Blurs & Translucent Grey Scrims:
+  - Enable `settings put global accessibility_reduce_transparency 1` and `disable_window_blurs 1`.
+  - Disable OEM wallpaper dark-dimming flags where applicable (e.g., Samsung/Xiaomi/Pixel secure settings) so a pure #000000 wallpaper buffer is not grey-tinted or alpha-blended.
+5. Neutralize Monet Pastel Tint:
+  - Configure `settings put secure theme_customization_overlay_packages` JSON payload with `MONOCHROMATIC` (`_applied_timestamp` updated dynamically) and neutral `#000000` seed color so Material 3 containers stop bleeding colored tint.
+6. CLI Flags: Support `--apply`, `--status` (prints current flags + active overlays), and `--restore` (reads `/sdcard/amoled_backup_state.txt` and reverts cleanly).
+
+Prompt 3: Shizuku / Privileged Fabricated RRO (FabricatedOverlay) Builder
+Use case: Build a lightweight Android utility or Kotlin/Java Binder module using Shizuku API (or system privileges) to register in-memory #000000 FabricatedOverlay tables overriding android and com.android.systemui color resources.
+Act as an Android Framework Engineer specializing in `OverlayManagerService` and `libandroidfw`. Write a complete Kotlin implementation utilizing the Shizuku Binder proxy (targeting Android 12–16, API 31–36) that programmatically creates, registers, and enables a Fabricated Runtime Resource Overlay (`FabricatedOverlay`) for global AMOLED pitch-black rendering.
+
+Technical specifications:
+1. Target Package 1 (`android`): Override dynamic Monet palette tokens using `TypedValue.TYPE_INT_COLOR_ARGB8`:
+  - Map `system_neutral1_900`, `system_neutral1_950`, `system_neutral1_1000`, `system_neutral2_900`, and `system_neutral2_950` to `0xFF000000.toInt()`.
+  - Map `system_neutral1_800` and `system_neutral2_800` to `0xFF0A0A0A.toInt()` (or configurable pure `0xFF000000` with high-contrast outlines) so floating dialogs remain distinguishable.
+  - Maintain WCAG AAA legibility (`14:1` to `18:1`, `#FFE2E8F0`) on light neutral foreground text tokens (`system_neutral1_50`, `system_neutral1_100`) to avoid astigmatic halation.
+2. Reflection / Hidden API Handling: Include clean `HiddenApiBypass` setup and Binder wrapping for `IOverlayManager.Stub.asInterface` and `OverlayManagerTransaction`.
+3. Persistence & Cleanup: Provide `applyAmoledOverlay()`, `removeAmoledOverlay()`, and `dumpActiveState()` methods, handling `UserHandle.USER_CURRENT` safely across AOSP, Pixel, and Samsung One UI.
+
+Prompt 4: Root / Magisk / KernelSU Module & SurfaceFlinger Black-Clamp Generator
+Use case: Generate a complete flashable Magisk / KernelSU module that combines boot-time resetprop HWUI dark forcing, RRO injection, and a smart SurfaceFlinger 4×4 color matrix daemon that crushes hardcoded #121212–#161618 app backgrounds to 0.0 (#000000) while auto-pausing for video/camera apps.
+Architect a complete, flashable Magisk / KernelSU module (`module.prop`, `service.sh`, `system.prop`, and a lightweight shell daemon `amoled_sf_daemon.sh`) for universal global AMOLED #000000 rendering on rooted Android devices.
+
+Include these components:
+1. `system.prop` / `resetprop`:
+  - Enforce `debug.hwui.force_dark=true` persistently across reboots without tripping Play Integrity sensitive build fingerprints.
+  - Disable compositor window blur properties (`ro.surface_flinger.supports_background_blur=0` as an optional toggle).
+2. `SurfaceFlinger` 4x4 Black-Floor Clamp (`service call SurfaceFlinger 1015`):
+  - Compute an exact 4x4 homogeneous scale-and-offset matrix `C' = clamp(s * C - b, 0.0, 1.0)` where `s = 1 / (1 - b)` so pure white (`1.0`) never clips, while hardcoded dark grays up to `#121212` (`~7.06%` sRGB) clamp cleanly to `0.0` (`#000000`).
+  - Provide 3 selectable presets: Mild (`<= #0A0A0A`), Standard (`<= #121212`), and Aggressive (`<= #181818`).
+3. Smart Media & Camera Auto-Bypass Daemon:
+  - Write a low-overhead event-driven loop (polling focused window / `dumpsys window` or `cmd media_session` only when screen is awake) that automatically resets `SurfaceFlinger 1015 i32 0` (identity matrix) whenever a video player, gallery, photo editor, or camera package (e.g., YouTube, Netflix, VLC, Camera, Lightroom) enters the foreground so shadow detail (IRE 1–5%) is never crushed, and reapplies the AMOLED clamp upon exit.
+4. Safety Watchdog: Include a bootloop/black-screen protection check in `service.sh` (abort if volume-down key is pressed during boot).
+
+Prompt 5: Universal App Developer Refactor Prompt (Jetpack Compose, XML, Flutter, React Native)
+Use case: Paste into Cursor, Android Studio Gemini, Claude Code, or GitHub Copilot to refactor any existing Android app codebase to support true hardware #000000 AMOLED rendering and Android 14+ high-contrast auto-detection.
+Audit and refactor this mobile application codebase to support a deterministic **True AMOLED Pitch-Black (`#000000`) Theme** with zero tonal-elevation grey bleed, zero unnecessary GPU overdraw, and automatic Android 14+ `UiModeManager` high-contrast synchronization.
+
+Enforce the following engineering rules across all UI layers found in the repository:
+1. Jetpack Compose (`androidx.compose.material3`):
+  - Create an `AmoledColorScheme` modifier on top of `dynamicDarkColorScheme` / `darkColorScheme` that explicitly sets `background`, `surface`, `surfaceDim`, `surfaceContainerLowest`, `surfaceContainerLow`, and `surfaceContainer` to `Color.Black` (`#000000`).
+  - CRITICAL: Set `surfaceTint = Color.Transparent` so `TopAppBar`, `NavigationBar`, `Card`, and `ModalBottomSheet` never compute non-zero tonal elevation overlays.
+  - Replace luminance-based container separation with subtle `1.dp` `BorderStroke` using `MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f)`.
+  - Set primary body typography on `#000000` backgrounds to `#E2E8F0` (`88%–90%` lightness) instead of raw `#FFFFFF` to prevent OLED astigmatic halation.
+2. Android Window & XML Views:
+  - Configure `enableEdgeToEdge()` with transparent status and navigation bar styles (`Color.TRANSPARENT`) and disable `isNavigationBarContrastEnforced` so Android does not inject a translucent grey navigation scrim.
+  - Set `android:windowBackground` to `@android:color/black` in night/AMOLED themes to eliminate `2x` root background overdraw and grey predictive-back flashes.
+  - Subscribe to `UiModeManager.ContrastChangeListener` (API 34+) so AMOLED mode activates automatically when system `contrast_level >= 0.7f`.
+3. Cross-Platform / Embedded Views (if present):
+  - WebView: Enable `WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, true)`, set `webView.setBackgroundColor(Color.BLACK)` to prevent white load flashes, and inject CSS `@media (prefers-color-scheme: dark)` root overrides (`html, body { background-color: #000000 !important; }`).
+  - Flutter / React Native: Zero out `surfaceTintColor` in Flutter `ThemeData` or bind React Native root surfaces to `PlatformColor('@android:color/system_neutral1_900')`.
+
+Output a file-by-file diff summary and verify that no surface component emits `#121212`–`#1F1F1F` in AMOLED mode.
+
+Prompt 6: Browser & WebView Global #000000 UserStyle / Extension Configurator
+Use case: Generate exact CSS / Dark Reader / Stylus / Chromium rules so every website rendered on Android turns off OLED background subpixels instead of rendering #181A1B dark gray.
+Generate a universal mobile browser AMOLED (`#000000`) configuration package for Android covering Chromium-based browsers (Chrome, Brave, Cromite, Edge, Vivaldi) and Gecko-based browsers (Firefox Android, IronFox, Mull) using Dark Reader or Stylus.
+
+Provide:
+1. Exact Chromium flags (`chrome://flags`) for optimal selective non-image LAB dark inversion without inverting photos, Canvas2D games, or SVGs.
+2. A downloadable/importable Dark Reader V5 configuration JSON preset where `darkSchemeBackgroundColor` is locked to `#000000`, `darkSchemeTextColor` is `#e2e8f0`, `selectionColor` is high-contrast, and dynamic engine contrast avoids grey card wrappers.
+3. A lightweight universal Stylus UserCSS (`@-moz-document regexp(".*")`) optimized for mobile OLED viewports that collapses common dark-mode grey CSS variables (`--bg`, `--background`, `--surface`, `--color-canvas-default` on GitHub, Reddit, Wikipedia, StackOverflow, Docs, and news sites) to `#000000` while preserving `1px solid rgba(255,255,255,0.12)` structural borders and leaving `<img>`, `<video>`, and `<canvas>` untouched.
+
+Prompt 7: Framebuffer Pixel-Off Ratio & HWC Telemetry Auditor
+Use case: Run with an AI coding agent or Python/ADB environment to mathematically prove what percentage of physical OLED pixels are completely turned off (RGB 0,0,0) and verify that SurfaceFlinger isn't wasting GPU power on client composition.
+Write a Python 3 + ADB diagnostic tool (`amoled_frame_auditor.py`) that connects to an Android device over `adb`, captures uncompressed display telemetry, and produces an engineering audit report of true OLED hardware efficiency.
+
+The script must perform:
+1. Raw Framebuffer Histogram Analysis:
+  - Pull a lossless frame via `adb exec-out screencap -p` into Pillow/NumPy.
+  - Calculate:
+    a) Exact True-Black Pixel-Off Ratio: `%` of pixels strictly equal to `RGB(0, 0, 0)`.
+    b) Near-Black Leak Ratio: `%` of pixels in `RGB(1..32, 1..32, 1..32)` (identifying rogue `#121212` or `#1D1B20` surfaces keeping column drivers awake).
+    c) Estimated Relative Emissive Power Factor using gamma-decoded (`gamma = 2.2`) subpixel weights `(0.25*R^2.2 + 0.35*G^2.2 + 0.40*B^2.2)`.
+  - Export a visual "Leak Heatmap" PNG highlighting exact `(0,0,0)` pixels in black, leaked near-blacks `(1..35)` in bright magenta, and active foreground UI in dimmed greyscale so developers can spot non-zero background leaks instantly.
+2. Hardware Composer (`HWC`) & Blur Audit:
+  - Parse `adb shell dumpsys SurfaceFlinger` to list every visible layer's composition strategy (`DEVICE`, `SOLID_COLOR`, vs `CLIENT` GPU fallback) and flag any active blur radii forcing GPU shader execution.
+3. Terminal Summary Table: Print a clean pass/fail scorecard (`PASS` if True-Black >= 70% on standard UI and 0 unexpected `CLIENT` blur layers).

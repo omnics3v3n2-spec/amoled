@@ -1,0 +1,1952 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>COLLIDEIMPACT BLOCK // ETCH.MANIFOLD + SWARM3D</title>
+<style>
+  :root {
+    --bg-amoled: #000000;
+    --acrylic-bg: rgba(10, 22, 20, 0.80);
+    --acrylic-deep: rgba(4, 10, 9, 0.90);
+    --border-dim: #24433d;
+    --border-mid: #386359;
+    --mint: #73ead4;
+    --gold: #f0cd68;
+    --cyan: #5ce1e6;
+    --violet: #b388ff;
+    --coral: #ff6b6b;
+    --rose: #ff7eb6;
+    --text-main: #dcebe6;
+    --text-muted: #849e96;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-amoled);
+    color: var(--text-main);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  #webgl-stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    touch-action: none;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ==========================================================================
+     TOP HEADER BAR: COLLIDEIMPACT BLOCK // ETCH.MANIFOLD + SWARM3D
+     ========================================================================== */
+  header.hud-header {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 12px;
+    background: var(--acrylic-bg);
+    border: 1px solid var(--border-dim);
+    border-radius: 12px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    flex-wrap: wrap;
+  }
+
+  .brand-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--mint);
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--mint);
+    box-shadow: 0 0 8px var(--mint);
+    animation: pulseGlow 1.5s infinite ease-in-out;
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.75); }
+  }
+
+  .main-title {
+    font-size: 12.5px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    color: var(--text-main);
+  }
+
+  .main-title span {
+    color: var(--gold);
+  }
+
+  .header-metrics {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .metric-chip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 7px;
+    background: var(--acrylic-deep);
+    border: 1px solid var(--border-dim);
+    border-radius: 7px;
+    font-size: 8.5px;
+  }
+
+  .m-lbl { color: var(--text-muted); }
+  .m-val { font-weight: 800; color: var(--gold); }
+  .m-val.mint { color: var(--mint); }
+  .m-val.violet { color: var(--violet); }
+  .m-val.rose { color: var(--rose); }
+
+  .btn {
+    font: inherit;
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    padding: 4.5px 8px;
+    border-radius: 7px;
+    background: var(--acrylic-deep);
+    border: 1px solid var(--border-mid);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover {
+    border-color: var(--mint);
+    color: var(--mint);
+  }
+
+  .btn.active {
+    background: rgba(115, 234, 212, 0.15);
+    border-color: var(--mint);
+    color: var(--mint);
+  }
+
+  .btn.gold {
+    border-color: rgba(240, 205, 104, 0.6);
+    color: var(--gold);
+  }
+
+  .btn.gold:hover {
+    background: rgba(240, 205, 104, 0.20);
+    border-color: var(--gold);
+  }
+
+  .btn.rose {
+    border-color: rgba(255, 126, 182, 0.6);
+    color: var(--rose);
+  }
+
+  .btn.rose:hover {
+    background: rgba(255, 126, 182, 0.20);
+    border-color: var(--rose);
+  }
+
+  /* ==========================================================================
+     LEFT PANEL: LAYER STACK (Z0-Z4) + PROJECTOR & ΔΔ PHASE STATE
+     ========================================================================== */
+  aside.panel-left {
+    position: fixed;
+    top: 58px;
+    left: 8px;
+    bottom: 8px;
+    width: 272px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    pointer-events: none;
+  }
+
+  aside.panel-left::-webkit-scrollbar { display: none; }
+
+  .acrylic-card {
+    pointer-events: auto;
+    background: var(--acrylic-bg);
+    border: 1px solid var(--border-dim);
+    border-radius: 12px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.88);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .card-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 9px;
+    background: rgba(5, 11, 10, 0.82);
+    border-bottom: 1px solid var(--border-dim);
+    cursor: pointer;
+  }
+
+  .card-hdr-title {
+    font-size: 8.5px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: var(--mint);
+  }
+
+  .card-hdr-toggle {
+    font-size: 8.5px;
+    color: var(--text-muted);
+  }
+
+  .card-body {
+    padding: 7px 9px;
+    font-size: 9px;
+  }
+
+  .acrylic-card.collapsed .card-body { display: none; }
+
+  /* Z0-Z4 Layer Stack Rows */
+  .z-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3.5px;
+  }
+
+  .z-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px 7px;
+    border-radius: 8px;
+    background: var(--acrylic-deep);
+    border: 1px solid var(--border-dim);
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .z-item:hover { border-color: var(--cyan); }
+
+  .z-item.selected {
+    border-color: var(--mint);
+    background: rgba(115, 234, 212, 0.12);
+    box-shadow: 0 0 10px rgba(115, 234, 212, 0.15);
+  }
+
+  .z-item.muted { opacity: 0.40; }
+
+  .z-badge {
+    font-size: 8px;
+    font-weight: 900;
+    padding: 2px 5px;
+    border-radius: 5px;
+    background: rgba(92, 225, 230, 0.14);
+    color: var(--cyan);
+    border: 1px solid rgba(92, 225, 230, 0.4);
+  }
+
+  .z-info { flex: 1; min-width: 0; }
+  .z-name {
+    font-size: 8.5px;
+    font-weight: 800;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .z-sub {
+    font-size: 7px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .z-eye {
+    font: inherit;
+    font-size: 7.5px;
+    font-weight: 800;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: transparent;
+    border: 1px solid var(--border-dim);
+    color: var(--mint);
+    cursor: pointer;
+  }
+
+  .z-item.muted .z-eye { color: var(--text-muted); }
+
+  /* Sliders & Key-Values */
+  .kv-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .kv-row:last-child { margin-bottom: 0; }
+  .kv-k { font-size: 8px; color: var(--text-muted); }
+  .kv-v { font-size: 8.5px; font-weight: 800; color: var(--text-main); }
+
+  input[type="range"].spec-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 102px;
+    height: 5px;
+    border-radius: 4px;
+    background: #071311;
+    border: 1px solid var(--border-mid);
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"].spec-slider.rainbow {
+    background: linear-gradient(90deg, #ff6b6b, #f0cd68, #73ead4, #5ce1e6, #b388ff, #ff7eb6);
+  }
+
+  input[type="range"].spec-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid var(--mint);
+    box-shadow: 0 0 6px var(--mint);
+  }
+
+  .pill-row {
+    display: flex;
+    gap: 3px;
+  }
+
+  .mini-pill {
+    font: inherit;
+    font-size: 7.5px;
+    font-weight: 800;
+    padding: 2px 5px;
+    border-radius: 5px;
+    background: var(--acrylic-deep);
+    border: 1px solid var(--border-dim);
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .mini-pill.active {
+    border-color: var(--mint);
+    color: var(--mint);
+    background: rgba(115, 234, 212, 0.14);
+  }
+
+  /* Delta-Delta Phase Selector */
+  .phase-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+    margin-top: 4px;
+  }
+
+  .phase-btn {
+    font: inherit;
+    font-size: 7.5px;
+    font-weight: 900;
+    padding: 3.5px 2px;
+    border-radius: 6px;
+    background: var(--acrylic-deep);
+    border: 1px solid var(--border-dim);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.14s ease;
+  }
+
+  .phase-btn.active {
+    background: rgba(255, 255, 255, 0.10);
+    box-shadow: 0 0 8px rgba(115, 234, 212, 0.25);
+  }
+
+  /* ==========================================================================
+     RIGHT PANEL: STACK POSTURES + COLLIDEIMPACT TELEMETRY + LIVE IMPACT LOG
+     ========================================================================== */
+  aside.panel-right {
+    position: fixed;
+    top: 58px;
+    right: 8px;
+    bottom: 8px;
+    width: 274px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    pointer-events: none;
+  }
+
+  aside.panel-right::-webkit-scrollbar { display: none; }
+
+  .posture-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+
+  .posture-btn {
+    font: inherit;
+    font-size: 7.5px;
+    font-weight: 900;
+    padding: 5px 3px;
+    border-radius: 8px;
+    background: var(--acrylic-deep);
+    border: 1px solid var(--border-dim);
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    transition: all 0.14s ease;
+  }
+
+  .posture-btn:hover {
+    border-color: var(--cyan);
+    color: var(--text-main);
+  }
+
+  .posture-btn.active {
+    background: rgba(115, 234, 212, 0.15);
+    border-color: var(--mint);
+    color: var(--mint);
+    box-shadow: 0 0 10px rgba(115, 234, 212, 0.20);
+  }
+
+  /* Impact Action Buttons */
+  .impact-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px;
+    margin-bottom: 5px;
+  }
+
+  /* Kinetic Impulse & Resource Readout */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3.5px;
+    margin: 5px 0;
+  }
+
+  .stat-box {
+    background: var(--acrylic-deep);
+    border: 1px solid var(--border-dim);
+    border-radius: 6px;
+    padding: 3.5px 4px;
+    text-align: center;
+  }
+
+  .stat-lbl { font-size: 6.5px; color: var(--text-muted); }
+  .stat-num { font-size: 8.5px; font-weight: 900; color: var(--mint); margin-top: 1px; }
+
+  /* Live Impact Feed Log */
+  .impact-log {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    max-height: 155px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-mid) transparent;
+  }
+
+  .log-entry {
+    font-size: 7.5px;
+    line-height: 1.35;
+    padding: 3.5px 6px;
+    border-radius: 6px;
+    background: var(--acrylic-deep);
+    border-left: 2.5px solid var(--mint);
+    color: var(--text-main);
+  }
+
+  .log-entry.gold { border-left-color: var(--gold); }
+  .log-entry.coral { border-left-color: var(--coral); }
+  .log-entry.violet { border-left-color: var(--violet); }
+  .log-entry.rose { border-left-color: var(--rose); }
+
+  .log-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 7px;
+    color: var(--text-muted);
+    margin-bottom: 1px;
+  }
+
+  /* Compact Bottom Hint Pill */
+  .hint-pill {
+    position: fixed;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 18;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(6, 14, 13, 0.84);
+    border: 1px solid var(--border-dim);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-size: 8px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .hint-pill b { color: var(--gold); }
+
+  @media (max-width: 860px) {
+    aside.panel-left, aside.panel-right {
+      width: 224px;
+    }
+    .hint-pill { display: none; }
+  }
+
+  @media (max-width: 640px) {
+    aside.panel-left {
+      top: auto;
+      bottom: 6px;
+      left: 6px;
+      width: calc(50vw - 9px);
+      max-height: 44vh;
+    }
+    aside.panel-right {
+      top: auto;
+      bottom: 6px;
+      right: 6px;
+      width: calc(50vw - 9px);
+      max-height: 44vh;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="webgl-stage"></div>
+
+<!-- Top Header Bar -->
+<header class="hud-header">
+  <div class="brand-col">
+    <div class="kicker">
+      <span class="status-dot"></span>
+      <span>ADOnAI // NOMARIO · ETCH.MANIFOLD + SWARM3D</span>
+    </div>
+    <div class="main-title">COLLIDEIMPACT BLOCK <span>// RESOLVER CORE</span></div>
+  </div>
+
+  <div class="header-metrics">
+    <div class="metric-chip" title="Committed Verified Impacts">
+      <span class="m-lbl">ACCUMULUM</span>
+      <span class="m-val" id="hdr-accumulum">0247</span>
+    </div>
+    <div class="metric-chip" title="Active Delta-Delta Harmonic Alignment">
+      <span class="m-lbl">ΔΔ ALIGN</span>
+      <span class="m-val mint" id="hdr-phase">MINT</span>
+    </div>
+    <div class="metric-chip" title="Protected Niche Membrane Integrity">
+      <span class="m-lbl">NICHE</span>
+      <span class="m-val mint" id="hdr-niche">100%</span>
+    </div>
+    <button class="btn gold" id="btn-strike" title="Trigger Kinetic Impact Pulse [SPACE]">STRIKE [SPACE]</button>
+    <button class="btn rose" id="btn-wave" title="Spawn High-Energy Collide Wave [W]">COLLIDE WAVE [W]</button>
+    <button class="btn active" id="btn-auto" title="Toggle Autonomous Swarm/Droid Convergence [A]">AUTO: ON [A]</button>
+    <button class="btn" id="btn-cam" title="Cycle Camera Preset [C]">CAM: ISO [C]</button>
+    <button class="btn active" id="btn-sfx" title="Toggle Web Audio Crystalline Synth [M]">SFX: ON</button>
+  </div>
+</header>
+
+<!-- Left Panel: Z0-Z4 Layer Stack + Projector State + ΔΔ Phase -->
+<aside class="panel-left">
+  <!-- Z0-Z4 Layer Stack -->
+  <section class="acrylic-card" id="card-layers">
+    <div class="card-hdr" data-collapse="card-layers">
+      <span class="card-hdr-title">ACRYLIC STACK (Z0 – Z4)</span>
+      <span class="card-hdr-toggle">[−]</span>
+    </div>
+    <div class="card-body">
+      <div class="z-list">
+        <div class="z-item" data-z="4">
+          <span class="z-badge">Z4</span>
+          <div class="z-info">
+            <div class="z-name">Glyph / Pulse</div>
+            <div class="z-sub">emissive · SAT.SEC pulse matrix</div>
+          </div>
+          <button class="z-eye" data-mute="4">ON</button>
+        </div>
+        <div class="z-item selected" data-z="3">
+          <span class="z-badge" style="color:#f0cd68;border-color:#f0cd68;">Z3</span>
+          <div class="z-info">
+            <div class="z-name">CLIFFE / Trajectories</div>
+            <div class="z-sub">drones · bots · droids · note ribbon</div>
+          </div>
+          <button class="z-eye" data-mute="3">ON</button>
+        </div>
+        <div class="z-item" data-z="2">
+          <span class="z-badge" style="color:#ff7eb6;border-color:#ff7eb6;">Z2</span>
+          <div class="z-info">
+            <div class="z-name">World / MossCoral</div>
+            <div class="z-sub">CollideImpact core · crystal spires</div>
+          </div>
+          <button class="z-eye" data-mute="2">ON</button>
+        </div>
+        <div class="z-item" data-z="1">
+          <span class="z-badge" style="color:#b388ff;border-color:#b388ff;">Z1</span>
+          <div class="z-info">
+            <div class="z-name">Accumulated Etch</div>
+            <div class="z-sub">persistent · luminous impact scars</div>
+          </div>
+          <button class="z-eye" data-mute="1">ON</button>
+        </div>
+        <div class="z-item" data-z="0">
+          <span class="z-badge" style="color:#73ead4;border-color:#73ead4;">Z0</span>
+          <div class="z-info">
+            <div class="z-name">Acrylic Substrate</div>
+            <div class="z-sub">manifold · radial shockwave field</div>
+          </div>
+          <button class="z-eye" data-mute="0">ON</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projector & Delta-Delta State -->
+  <section class="acrylic-card" id="card-projector">
+    <div class="card-hdr" data-collapse="card-projector">
+      <span class="card-hdr-title">PROJECTOR & ΔΔ STATE</span>
+      <span class="card-hdr-toggle">[−]</span>
+    </div>
+    <div class="card-body">
+      <div class="kv-row">
+        <span class="kv-k">Activity</span>
+        <input type="range" class="spec-slider" id="slider-activity" min="10" max="100" value="48">
+        <span class="kv-v" id="val-activity" style="color:var(--mint);">+0.48</span>
+      </div>
+      <div class="kv-row">
+        <span class="kv-k">ΔΔ (accel)</span>
+        <input type="range" class="spec-slider" id="slider-delta" min="5" max="100" value="35">
+        <span class="kv-v" id="val-delta" style="color:var(--cyan);">+0.35</span>
+      </div>
+      <div class="kv-row">
+        <span class="kv-k">Hue Shift</span>
+        <input type="range" class="spec-slider rainbow" id="slider-hue" min="-180" max="180" value="34">
+        <span class="kv-v" id="val-hue" style="color:var(--rose);">+34.0°</span>
+      </div>
+      <div class="kv-row">
+        <span class="kv-k">Stance</span>
+        <div class="pill-row">
+          <button class="mini-pill active" data-stance="FLOW">FLOW</button>
+          <button class="mini-pill" data-stance="LOCK">LOCK</button>
+          <button class="mini-pill" data-stance="DRIFT">DRIFT</button>
+        </div>
+      </div>
+      <div class="kv-row">
+        <span class="kv-k">Outcome</span>
+        <span class="kv-v" id="val-outcome" style="color:var(--gold);">CUTFIN ✓ · SAT.SEC</span>
+      </div>
+      <div class="phase-grid" id="phase-grid">
+        <button class="phase-btn active" data-phase="0" style="border-color:#73ead4;color:#73ead4;">◈ MINT</button>
+        <button class="phase-btn" data-phase="1" style="border-color:#f0cd68;color:#f0cd68;">⬡ GOLD</button>
+        <button class="phase-btn" data-phase="2" style="border-color:#ff6b6b;color:#ff6b6b;">△ CORAL</button>
+        <button class="phase-btn" data-phase="3" style="border-color:#b388ff;color:#b388ff;">❖ VIOLET</button>
+      </div>
+    </div>
+  </section>
+</aside>
+
+<!-- Right Panel: Stack Postures + CollideImpact Engine Telemetry + Impact Log -->
+<aside class="panel-right">
+  <!-- Stack Layout Modes -->
+  <section class="acrylic-card" id="card-posture">
+    <div class="card-hdr" data-collapse="card-posture">
+      <span class="card-hdr-title">STACK LAYOUT POSTURE</span>
+      <span class="card-hdr-toggle">[−]</span>
+    </div>
+    <div class="card-body">
+      <div class="posture-grid">
+        <button class="posture-btn active" data-posture="STACK">
+          <svg width="24" height="15" viewBox="0 0 24 15" fill="none">
+            <path d="M12 2L22 6L12 10L2 6L12 2Z" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M2 9.5L12 13.5L22 9.5" stroke="currentColor" stroke-width="1.3"/>
+          </svg>
+          <span>STACK</span>
+        </button>
+        <button class="posture-btn" data-posture="FAN">
+          <svg width="24" height="15" viewBox="0 0 24 15" fill="none">
+            <path d="M4 13L10 2M4 13L16 4M4 13L21 8M4 13L22 13" stroke="currentColor" stroke-width="1.3"/>
+          </svg>
+          <span>FAN (UNFOLD)</span>
+        </button>
+        <button class="posture-btn" data-posture="FOLD">
+          <svg width="24" height="15" viewBox="0 0 24 15" fill="none">
+            <polygon points="12,2 21,8 12,14 3,8" stroke="currentColor" stroke-width="1.3"/>
+            <line x1="12" y1="2" x2="12" y2="14" stroke="currentColor" stroke-width="1"/>
+          </svg>
+          <span>FOLD (CONVERGE)</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CollideImpact Engine & Autonomous Agents -->
+  <section class="acrylic-card" id="card-engine">
+    <div class="card-hdr" data-collapse="card-engine">
+      <span class="card-hdr-title">COLLIDEIMPACT // TELEMETRY</span>
+      <span class="card-hdr-toggle">[−]</span>
+    </div>
+    <div class="card-body">
+      <div class="impact-actions">
+        <button class="btn gold" id="btn-panel-strike">KINETIC PULSE</button>
+        <button class="btn rose" id="btn-panel-wave">SPAWN WAVE</button>
+      </div>
+      <div class="kv-row">
+        <span class="kv-k">LAST IMPULSE</span>
+        <span class="kv-v" id="tel-impulse" style="color:var(--gold);">0.00 kN · READY</span>
+      </div>
+      <div class="kv-row">
+        <span class="kv-k">AGENTS ACTIVE</span>
+        <span class="kv-v" id="tel-agents" style="color:var(--mint);">SOLVER · AEGIS · DROID</span>
+      </div>
+      <div class="kv-row">
+        <span class="kv-k">Z1 ETCH / Z2 CORAL</span>
+        <span class="kv-v" id="tel-growth" style="color:var(--rose);">00 TRACES · 04 SPIRES</span>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-lbl">VOID DUST</div>
+          <div class="stat-num" id="stat-dust">0.0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">SHARDS</div>
+          <div class="stat-num" id="stat-shards" style="color:var(--gold);">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">DEFLECTS</div>
+          <div class="stat-num" id="stat-deflects" style="color:var(--violet);">0</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Impact & SAT.SEC Verification Log -->
+  <section class="acrylic-card" id="card-log" style="flex:1;min-height:110px;">
+    <div class="card-hdr" data-collapse="card-log">
+      <span class="card-hdr-title">SAT.SEC // LIVE IMPACT LOG</span>
+      <span class="card-hdr-toggle">[−]</span>
+    </div>
+    <div class="card-body">
+      <div class="impact-log" id="impact-log"></div>
+    </div>
+  </section>
+</aside>
+
+<div class="hint-pill">
+  <b>CLICK CORE</b> or <b>[SPACE]</b> Kinetic Pulse · <b>[W]</b> Collide Wave · <b>[1-4]</b> ΔΔ Phase · <b>[C]</b> Camera · Drag Orbit / Scroll Zoom
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  /**
+   * ============================================================================
+   * COLLIDEIMPACT BLOCK // ETCH.MANIFOLD + SWARM3D
+   * Unified ADOnAI Engine:
+   * - Z0–Z4 Virtual Acrylic Stack Projector (STACK / FAN / FOLD)
+   * - Central Polyhedral CollideImpact Block at Z2/Z3 Intersection
+   * - Real-time Kinetic Impulse, ΔΔ Phase Alignment & SAT.SEC Verification
+   * - Persistent Z1 Luminous Etch Scars & Z2 CrystalHue MossCoral Spires
+   * - Autonomous SWARM3D Drones, BOT-01 SOLVER, BOT-02 AEGIS & LANDROID Droids
+   * ============================================================================
+   */
+
+  const PHASES = [
+    { id: 0, name: 'MINT',   hex: '#73ead4', num: 0x73ead4 },
+    { id: 1, name: 'GOLD',   hex: '#f0cd68', num: 0xf0cd68 },
+    { id: 2, name: 'CORAL',  hex: '#ff6b6b', num: 0xff6b6b },
+    { id: 3, name: 'VIOLET', hex: '#b388ff', num: 0xb388ff }
+  ];
+
+  const ENTITY_TYPES = [
+    { id: 'SWARM',  label: 'SWARM3D DRONE',    baseMass: 1.1 },
+    { id: 'SOLVER', label: 'BOT-01 SOLVER',    baseMass: 1.5 },
+    { id: 'DROID',  label: 'LANDROID SCOUT',   baseMass: 1.8 },
+    { id: 'SEED',   label: 'MOSSCORAL SEED',   baseMass: 1.3 },
+    { id: 'SHARD',  label: 'ENTROPY SHARD',    baseMass: 1.4 }
+  ];
+
+  // Procedural Web Audio API Crystalline Chime & Kinetic Impact Synth
+  class ImpactAudioEngine {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+    }
+
+    init() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    }
+
+    playVerifiedImpact(phaseIdx = 0, impulse = 1.0) {
+      if (!this.enabled) return;
+      this.init();
+      if (!this.ctx || this.ctx.state !== 'running') return;
+
+      const now = this.ctx.currentTime;
+      const scale = [523.25, 659.25, 783.99, 1046.5];
+      const baseFreq = scale[phaseIdx % 4];
+
+      // Crystalline harmonic chime
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(baseFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.498, now + 0.22);
+
+      const vol = Math.min(0.065, 0.032 + impulse * 0.012);
+      gain.gain.setValueAtTime(0.0005, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0004, now + 0.26);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.28);
+
+      // Sub-harmonic kinetic thud
+      const sub = this.ctx.createOscillator();
+      const subGain = this.ctx.createGain();
+      sub.type = 'triangle';
+      sub.frequency.setValueAtTime(135, now);
+      sub.frequency.exponentialRampToValueAtTime(52, now + 0.14);
+      subGain.gain.setValueAtTime(0.0005, now);
+      subGain.gain.linearRampToValueAtTime(vol * 0.9, now + 0.008);
+      subGain.gain.exponentialRampToValueAtTime(0.0004, now + 0.16);
+      sub.connect(subGain);
+      subGain.connect(this.ctx.destination);
+      sub.start(now);
+      sub.stop(now + 0.18);
+    }
+
+    playDeflect() {
+      if (!this.enabled) return;
+      this.init();
+      if (!this.ctx || this.ctx.state !== 'running') return;
+
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(720, now + 0.15);
+      gain.gain.setValueAtTime(0.0005, now);
+      gain.gain.linearRampToValueAtTime(0.036, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0004, now + 0.17);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.18);
+    }
+
+    playWave() {
+      [440, 554.37, 659.25, 880].forEach((f, i) => {
+        setTimeout(() => this.playVerifiedImpact(i, 1.4), i * 42);
+      });
+    }
+  }
+
+  const sfx = new ImpactAudioEngine();
+  window.addEventListener('pointerdown', () => sfx.init(), { once: true });
+  window.addEventListener('keydown', () => sfx.init(), { once: true });
+
+  // Central Simulation State
+  const state = {
+    autoMode: true,
+    posture: 'STACK',       // 'STACK' | 'FAN' | 'FOLD'
+    selectedZ: 3,           // 0..4
+    mutedZ: [false, false, false, false, false],
+    activity: 0.48,
+    deltaAccel: 0.35,
+    hueShift: 34.0,
+    stance: 'FLOW',         // 'FLOW' | 'LOCK' | 'DRIFT'
+    outcome: 'CUTFIN ✓ · SAT.SEC',
+    phaseIdx: 0,            // 0..3 Active CollideImpact Block ΔΔ Alignment
+    camMode: 0,             // 0 = ISO STACK, 1 = TOP Z-AXIS, 2 = CORE CLOSEUP
+
+    // Resolver & Resource Counters
+    accumulum: 247,
+    nicheIntegrity: 100,
+    dust: 14.0,
+    shards: 0,
+    deflects: 0,
+    lastImpulse: '0.00 kN · READY',
+
+    // Hit-stop, Chromatic Flare & Core Recoil
+    elapsed: 0,
+    hitStopTimer: 0,
+    coreFlare: 0,
+    coreRecoil: new THREE.Vector3(),
+    spawnTimer: 0.4,
+
+    // Entities & Visual Pools
+    projectiles: [],
+    etchTraces: [],
+    coralSpires: [],
+    shockwaves: [],
+    sparks: [],
+
+    // BOT-02 AEGIS Perimeter Guardian State
+    aegis: {
+      angle: 0,
+      radius: 2.35,
+      deflectFlash: 0
+    }
+  };
+
+  /**
+   * ============================================================================
+   * THREE.JS WEBGL SCENE & Z0–Z4 VIRTUAL ACRYLIC STACK PROJECTOR
+   * ============================================================================
+   */
+  const stageEl = document.getElementById('webgl-stage');
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x000000);
+  scene.fog = new THREE.FogExp2(0x000000, 0.017);
+
+  const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 160);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  stageEl.appendChild(renderer.domElement);
+
+  const orbit = {
+    theta: 0.66,
+    phi: 1.02,
+    radius: 14.4,
+    targetTheta: 0.66,
+    targetPhi: 1.02,
+    targetRadius: 14.4,
+    dragging: false,
+    lx: 0,
+    ly: 0,
+    dx: 0,
+    dy: 0
+  };
+
+  // Lighting
+  scene.add(new THREE.AmbientLight(0x284d46, 1.3));
+  const corePointLight = new THREE.PointLight(0x73ead4, 3.2, 26);
+  corePointLight.position.set(0, 0.8, 0);
+  scene.add(corePointLight);
+  const rimPointLight = new THREE.PointLight(0xff7eb6, 2.0, 24);
+  rimPointLight.position.set(4, 3, -4);
+  scene.add(rimPointLight);
+
+  // Sparse AMOLED Deep Void Starfield
+  (() => {
+    const count = 420;
+    const pos = new Float32Array(count * 3);
+    const col = new Float32Array(count * 3);
+    const palette = [new THREE.Color(0x73ead4), new THREE.Color(0xf0cd68), new THREE.Color(0xb388ff), new THREE.Color(0x28453e)];
+    for (let i = 0; i < count; i++) {
+      const r = 20 + Math.random() * 48;
+      const th = Math.random() * Math.PI * 2;
+      const ph = Math.acos(2 * Math.random() - 1);
+      pos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+      pos[i * 3 + 1] = r * Math.cos(ph);
+      pos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+      const c = palette[i % palette.length];
+      col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    scene.add(new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.13, vertexColors: true, transparent: true, opacity: 0.78 })));
+  })();
+
+  // Custom GLSL Acrylic Plane Shader
+  const acrylicVS = `
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `;
+
+  const acrylicFS = `
+    uniform float uTime;
+    uniform float uHue;
+    uniform float uDeltaDelta;
+    uniform float uFlare;
+    uniform float uLayerIndex;
+    uniform float uSelected;
+    varying vec2 vUv;
+
+    void main() {
+      vec2 c = vUv - 0.5;
+      float dist = length(c);
+
+      float wave = sin((vUv.x + vUv.y) * 6.5 + uTime * (0.7 + uDeltaDelta * 2.4) + uLayerIndex * 1.15) * 0.5 + 0.5;
+      float rPulse = 0.22 + 0.05 * sin(uTime * 1.6 + uLayerIndex) + uFlare * 0.14;
+      float ring = smoothstep(0.025, 0.0, abs(dist - rPulse));
+
+      float edgeX = smoothstep(0.468, 0.50, abs(c.x));
+      float edgeY = smoothstep(0.468, 0.50, abs(c.y));
+      float rim = max(edgeX, edgeY);
+
+      float gx = smoothstep(0.965, 1.0, abs(sin(vUv.x * 37.699)));
+      float gy = smoothstep(0.965, 1.0, abs(sin(vUv.y * 37.699)));
+      float grid = max(gx, gy) * 0.16;
+
+      vec3 base = vec3(0.12, 0.45, 0.85);
+      vec3 hueShift = vec3(
+        0.5 + 0.5 * cos(radians(uHue) + 0.0),
+        0.5 + 0.5 * cos(radians(uHue) + 2.094),
+        0.5 + 0.5 * cos(radians(uHue) + 4.188)
+      );
+
+      vec3 color = mix(base, hueShift, 0.62) * (0.35 + 0.65 * wave);
+      color += vec3(0.45, 0.92, 0.83) * (ring * (0.85 + uFlare) + grid);
+      color += mix(vec3(0.55, 0.88, 0.98), vec3(0.94, 0.80, 0.41), max(uSelected, uFlare)) * rim * 0.92;
+
+      float alpha = 0.64 * (0.13 + 0.13 * wave + 0.40 * ring + 0.68 * rim + grid + uFlare * 0.18);
+      gl_FragColor = vec4(color, clamp(alpha, 0.0, 0.92));
+    }
+  `;
+
+  const projectorRoot = new THREE.Group();
+  scene.add(projectorRoot);
+
+  // Pedestal Base under Z0
+  const pedestal = new THREE.Group();
+  pedestal.position.y = -3.35;
+  projectorRoot.add(pedestal);
+
+  const pedDisc = new THREE.Mesh(
+    new THREE.CylinderGeometry(3.8, 4.3, 0.24, 48),
+    new THREE.MeshStandardMaterial({ color: 0x081513, metalness: 0.72, roughness: 0.25 })
+  );
+  const pedRimOuter = new THREE.Mesh(
+    new THREE.TorusGeometry(4.05, 0.045, 12, 64),
+    new THREE.MeshBasicMaterial({ color: 0x5ce1e6 })
+  );
+  pedRimOuter.rotation.x = Math.PI * 0.5;
+  pedRimOuter.position.y = 0.08;
+
+  const pedRimInner = new THREE.Mesh(
+    new THREE.TorusGeometry(2.75, 0.038, 12, 64),
+    new THREE.MeshBasicMaterial({ color: 0xf0cd68 })
+  );
+  pedRimInner.rotation.x = Math.PI * 0.5;
+  pedRimInner.position.y = 0.13;
+  pedestal.add(pedDisc, pedRimOuter, pedRimInner);
+
+  // Build 5 Translucent Acrylic Planes (Z0 - Z4)
+  const zLayers = [];
+  const baseYs = [-2.70, -1.35, 0.00, 1.35, 2.70];
+  const paneSize = 5.5;
+
+  for (let i = 0; i < 5; i++) {
+    const group = new THREE.Group();
+    group.position.y = baseYs[i];
+    projectorRoot.add(group);
+
+    const planeGeo = new THREE.PlaneGeometry(paneSize, paneSize);
+    const mat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uHue: { value: state.hueShift },
+        uDeltaDelta: { value: state.deltaAccel },
+        uFlare: { value: 0 },
+        uLayerIndex: { value: i },
+        uSelected: { value: i === state.selectedZ ? 1.0 : 0.0 }
+      },
+      vertexShader: acrylicVS,
+      fragmentShader: acrylicFS,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending
+    });
+
+    const plane = new THREE.Mesh(planeGeo, mat);
+    plane.rotation.x = -Math.PI * 0.5;
+    plane.userData = { zIndex: i };
+    group.add(plane);
+
+    const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(paneSize, 0.05, paneSize));
+    const border = new THREE.LineSegments(
+      edges,
+      new THREE.LineBasicMaterial({
+        color: i === state.selectedZ ? 0xf0cd68 : 0x5ce1e6,
+        transparent: true,
+        opacity: i === state.selectedZ ? 0.9 : 0.42
+      })
+    );
+    group.add(border);
+
+    zLayers.push({ idx: i, group, plane, mat, border, baseY: baseYs[i] });
+  }
+
+  // Layer Sub-Groups for Z0..Z4 Contents
+  const z0Sub = new THREE.Group(); zLayers[0].group.add(z0Sub);
+  const z1Sub = new THREE.Group(); zLayers[1].group.add(z1Sub);
+  const z2Sub = new THREE.Group(); zLayers[2].group.add(z2Sub);
+  const z3Sub = new THREE.Group(); zLayers[3].group.add(z3Sub);
+  const z4Sub = new THREE.Group(); zLayers[4].group.add(z4Sub);
+
+  // Z0: Manifold Substrate Concentric Rings
+  [1.15, 1.85, 2.45].forEach((r, idx) => {
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(r - 0.025, r + 0.025, 48),
+      new THREE.MeshBasicMaterial({
+        color: idx === 1 ? 0xf0cd68 : 0x73ead4,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.55
+      })
+    );
+    ring.rotation.x = Math.PI * 0.5;
+    ring.position.y = 0.03;
+    z0Sub.add(ring);
+  });
+
+  // Z2: CrystalHue MossCoral Bioceramic Arches & Initial Spires
+  const bioceramicMat = new THREE.MeshStandardMaterial({
+    color: 0xf4e3dc,
+    emissive: 0xff7eb6,
+    emissiveIntensity: 0.28,
+    roughness: 0.5
+  });
+  for (let a = 0; a < 3; a++) {
+    const arch = new THREE.Mesh(
+      new THREE.TorusGeometry(0.88 - a * 0.11, 0.09, 10, 28, Math.PI),
+      bioceramicMat
+    );
+    arch.rotation.y = (Math.PI * 2 * a) / 3;
+    arch.position.y = 0.04;
+    z2Sub.add(arch);
+  }
+
+  function spawnMossCoralSpire(angle, radius, colorHex) {
+    const h = 0.36 + Math.random() * 0.34;
+    const spire = new THREE.Mesh(
+      new THREE.ConeGeometry(0.085, h, 5),
+      new THREE.MeshBasicMaterial({ color: colorHex })
+    );
+    spire.position.set(Math.cos(angle) * radius, h * 0.5 + 0.03, Math.sin(angle) * radius);
+    spire.rotation.z = Math.cos(angle) * -0.22;
+    spire.rotation.x = Math.sin(angle) * 0.22;
+    z2Sub.add(spire);
+    state.coralSpires.push(spire);
+
+    if (state.coralSpires.length > 26) {
+      const oldest = state.coralSpires.shift();
+      z2Sub.remove(oldest);
+    }
+  }
+
+  // Seed 4 initial MossCoral crystal spires on Z2
+  for (let s = 0; s < 4; s++) {
+    spawnMossCoralSpire((Math.PI * 2 * s) / 4 + 0.4, 0.72, s % 2 === 0 ? 0x5ce1e6 : 0xff7eb6);
+  }
+
+  // Z3: CLIFFE Golden Calligraphy Note Ribbon
+  const cliffeRibbonCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-1.95, 0.14, 0.72),
+    new THREE.Vector3(-0.75, 0.32, -0.58),
+    new THREE.Vector3(0.00, 0.24, 0.00),
+    new THREE.Vector3(0.85, 0.30, 0.62),
+    new THREE.Vector3(1.98, 0.15, -0.45)
+  ]);
+  const cliffeRibbon = new THREE.Mesh(
+    new THREE.TubeGeometry(cliffeRibbonCurve, 48, 0.026, 8, false),
+    new THREE.MeshBasicMaterial({ color: 0xff9ce3, transparent: true, opacity: 0.78 })
+  );
+  z3Sub.add(cliffeRibbon);
+
+  // Z4: Emissive SAT.SEC Glyph Dot Matrix
+  const z4Dots = [];
+  for (let gx = -2; gx <= 2; gx++) {
+    for (let gz = -2; gz <= 2; gz++) {
+      const dot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.052, 8, 8),
+        new THREE.MeshBasicMaterial({
+          color: (gx + gz) % 2 === 0 ? 0x73ead4 : 0xb388ff,
+          transparent: true,
+          opacity: 0.85
+        })
+      );
+      dot.position.set(gx * 0.74, 0.08, gz * 0.74);
+      z4Sub.add(dot);
+      z4Dots.push(dot);
+    }
+  }
+
+  /**
+   * ============================================================================
+   * CENTRAL COLLIDEIMPACT BLOCK (At Z2 / Z3 Intersection)
+   * Multi-layered polyhedral crystal/acrylic resolver core + BOT-02 AEGIS Shield
+   * ============================================================================
+   */
+  const collideBlockGroup = new THREE.Group();
+  collideBlockGroup.position.set(0, 0.65, 0); // Positioned at Z2/Z3 intersection
+  projectorRoot.add(collideBlockGroup);
+
+  // Outer Acrylic Containment Frame (Wireframe Cube + Chamfered Octahedron)
+  const outerBlockFrame = new THREE.Mesh(
+    new THREE.BoxGeometry(0.92, 0.92, 0.92),
+    new THREE.MeshBasicMaterial({ color: 0x73ead4, wireframe: true, transparent: true, opacity: 0.85 })
+  );
+  const midPrismCore = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.56, 0),
+    new THREE.MeshStandardMaterial({
+      color: 0x0b1916,
+      emissive: 0x73ead4,
+      emissiveIntensity: 0.45,
+      roughness: 0.2,
+      metalness: 0.8,
+      transparent: true,
+      opacity: 0.88
+    })
+  );
+  const innerStarCore = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(0.28, 0),
+    new THREE.MeshBasicMaterial({ color: 0xf0cd68 })
+  );
+
+  // Invisible hit-sphere for direct raycast clicks on the CollideImpact Block
+  const blockHitSphere = new THREE.Mesh(
+    new THREE.SphereGeometry(0.95, 16, 16),
+    new THREE.MeshBasicMaterial({ visible: false })
+  );
+
+  collideBlockGroup.add(outerBlockFrame, midPrismCore, innerStarCore, blockHitSphere);
+
+  // Protected Niche Membrane Sphere & Orbiting BOT-02 AEGIS Perimeter Guardian
+  const nicheDome = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(2.35, 2),
+    new THREE.MeshBasicMaterial({ color: 0x73ead4, wireframe: true, transparent: true, opacity: 0.11 })
+  );
+  collideBlockGroup.add(nicheDome);
+
+  const aegisGuardianMesh = new THREE.Mesh(
+    new THREE.TetrahedronGeometry(0.19, 0),
+    new THREE.MeshBasicMaterial({ color: 0xf0cd68, wireframe: true })
+  );
+  collideBlockGroup.add(aegisGuardianMesh);
+
+  /**
+   * ============================================================================
+   * COLLIDEIMPACT PHYSICS, Z1 LUMINOUS ETCHING & SHOCKWAVE RESOLUTION
+   * ============================================================================
+   */
+  function addImpactLogEntry(title, detail, badgeClass = '') {
+    const logEl = document.getElementById('impact-log');
+    if (!logEl) return;
+
+    const mins = String(Math.floor(state.elapsed / 60)).padStart(2, '0');
+    const secs = String(Math.floor(state.elapsed % 60)).padStart(2, '0');
+
+    const div = document.createElement('div');
+    div.className = `log-entry ${badgeClass}`;
+    div.innerHTML = `
+      <div class="log-meta"><span>${title}</span><span>${mins}:${secs}</span></div>
+      <div>${detail}</div>
+    `;
+    logEl.prepend(div);
+
+    while (logEl.children.length > 18) {
+      logEl.removeChild(logEl.lastChild);
+    }
+  }
+
+  function spawnShockwaveRing(yWorld, colorHex, maxScale = 2.6) {
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.22, 0.30, 48),
+      new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.92 })
+    );
+    ring.rotation.x = Math.PI * 0.5;
+    ring.position.y = yWorld;
+    projectorRoot.add(ring);
+
+    state.shockwaves.push({
+      mesh: ring,
+      life: 0.65,
+      maxLife: 0.65,
+      maxScale
+    });
+  }
+
+  function spawnImpactSparks(origin, colorHex, count = 14) {
+    for (let i = 0; i < count; i++) {
+      const sp = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.05, 0),
+        new THREE.MeshBasicMaterial({ color: colorHex })
+      );
+      sp.position.copy(origin);
+      const dir = new THREE.Vector3(
+        (Math.random() - 0.5) * 2,
+        (Math.random() - 0.2) * 2,
+        (Math.random() - 0.5) * 2
+      ).normalize().multiplyScalar(1.8 + Math.random() * 2.8);
+
+      projectorRoot.add(sp);
+      state.sparks.push({ mesh: sp, vel: dir, life: 0.48, maxLife: 0.48 });
+    }
+  }
+
+  // Etch a persistent luminous impact scar onto Layer Z1 (Accumulated Etch)
+  function etchZ1Trace(impactDir, colorHex) {
+    const startPt = new THREE.Vector3(
+      Math.max(-2.3, Math.min(2.3, impactDir.x * 2.2)),
+      0.06,
+      Math.max(-2.3, Math.min(2.3, impactDir.z * 2.2))
+    );
+    const midPt = new THREE.Vector3(
+      startPt.x * 0.45 + (Math.random() - 0.5) * 0.5,
+      0.22,
+      startPt.z * 0.45 + (Math.random() - 0.5) * 0.5
+    );
+    const endPt = new THREE.Vector3(0, 0.08, 0);
+
+    const curve = new THREE.CatmullRomCurve3([startPt, midPt, endPt]);
+    const tube = new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 20, 0.022, 6, false),
+      new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.85 })
+    );
+    const scarNode = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.075, 0),
+      new THREE.MeshBasicMaterial({ color: 0xf0cd68 })
+    );
+    scarNode.position.copy(startPt);
+
+    const traceGroup = new THREE.Group();
+    traceGroup.add(tube, scarNode);
+    z1Sub.add(traceGroup);
+    state.etchTraces.push(traceGroup);
+
+    if (state.etchTraces.length > 22) {
+      const old = state.etchTraces.shift();
+      z1Sub.remove(old);
+    }
+  }
+
+  // Spawn an incoming kinetic entity with glowing vector arrow toward the CollideImpact Block
+  function spawnKineticEntity(forcedPhaseIdx = null, forcedTypeIdx = null, speedBoost = 1.0) {
+    const phaseIdx = forcedPhaseIdx !== null ? forcedPhaseIdx : Math.floor(Math.random() * PHASES.length);
+    const typeIdx = forcedTypeIdx !== null ? forcedTypeIdx : Math.floor(Math.random() * ENTITY_TYPES.length);
+    const p = PHASES[phaseIdx];
+    const ent = ENTITY_TYPES[typeIdx];
+
+    const angle = Math.random() * Math.PI * 2;
+    const spawnR = 3.6 + Math.random() * 1.1;
+    const spawnY = collideBlockGroup.position.y + (Math.random() - 0.5) * 1.5;
+
+    const startPos = new THREE.Vector3(Math.cos(angle) * spawnR, spawnY, Math.sin(angle) * spawnR);
+    const targetPos = collideBlockGroup.position.clone();
+    const dir = targetPos.clone().sub(startPos).normalize();
+
+    const group = new THREE.Group();
+    group.position.copy(startPos);
+
+    // Entity geometry based on role
+    let geo;
+    if (ent.id === 'DROID') geo = new THREE.ConeGeometry(0.13, 0.36, 5);
+    else if (ent.id === 'SHARD') geo = new THREE.TetrahedronGeometry(0.16, 0);
+    else geo = new THREE.OctahedronGeometry(0.14, 0);
+
+    const body = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: p.num }));
+    if (ent.id === 'DROID') body.rotation.x = Math.PI * 0.5;
+    group.add(body);
+
+    // Glowing Vector Trajectory Arrow pointing toward CollideImpact Block
+    const arrowShaft = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.015, 0.015, 0.65, 6),
+      new THREE.MeshBasicMaterial({ color: p.num, transparent: true, opacity: 0.72 })
+    );
+    arrowShaft.rotation.x = Math.PI * 0.5;
+    arrowShaft.position.z = 0.42;
+
+    const arrowTip = new THREE.Mesh(
+      new THREE.ConeGeometry(0.055, 0.16, 6),
+      new THREE.MeshBasicMaterial({ color: 0xf0cd68 })
+    );
+    arrowTip.rotation.x = Math.PI * 0.5;
+    arrowTip.position.z = 0.78;
+
+    group.add(arrowShaft, arrowTip);
+    group.lookAt(targetPos);
+    projectorRoot.add(group);
+
+    const speed = (1.65 + state.activity * 1.4 + state.deltaAccel * 1.2) * speedBoost;
+    state.projectiles.push({
+      group,
+      body,
+      vel: dir.multiplyScalar(speed),
+      phaseIdx,
+      type: ent,
+      mass: ent.baseMass
+    });
+  }
+
+  // Trigger a multi-vector Kinetic Impact Pulse directly into the CollideImpact Block
+  function triggerKineticPulse() {
+    for (let i = 0; i < 4; i++) {
+      spawnKineticEntity(state.phaseIdx, i % ENTITY_TYPES.length, 1.55);
+    }
+    sfx.playVerifiedImpact(state.phaseIdx, 1.35);
+    spawnShockwaveRing(collideBlockGroup.position.y, PHASES[state.phaseIdx].num, 2.5);
+    addImpactLogEntry(
+      `KINETIC PULSE [${PHASES[state.phaseIdx].name}]`,
+      `4 phase-aligned vectors converging on CollideImpact Block`,
+      'gold'
+    );
+  }
+
+  // Spawn a multi-phase Collide Wave (mix of aligned and entropy shards)
+  function triggerCollideWave() {
+    for (let i = 0; i < 6; i++) {
+      const pIdx = i < 4 ? state.phaseIdx : (state.phaseIdx + 1 + (i % 2)) % 4;
+      const tIdx = i < 4 ? (i % 4) : 4; // 4 aligned entities + 2 entropy shards
+      spawnKineticEntity(pIdx, tIdx, 1.35);
+    }
+    sfx.playWave();
+    addImpactLogEntry(
+      `COLLIDE WAVE // 6 VECTORS`,
+      `SAT.SEC evaluating mixed ΔΔ phase stream`,
+      'rose'
+    );
+  }
+
+  // Resolve a collision between an incoming projectile and the CollideImpact Block
+  function resolveBlockCollision(proj) {
+    const p = PHASES[proj.phaseIdx];
+    const isPhaseAligned = proj.phaseIdx === state.phaseIdx;
+    const speed = proj.vel.length();
+    const impulseKN = (proj.mass * speed * (1 + state.deltaAccel)).toFixed(2);
+    const impactDir = proj.group.position.clone().sub(collideBlockGroup.position).normalize();
+
+    // Apply physical recoil & hit-stop chromatic flare to CollideImpact Block
+    state.coreRecoil.addScaledVector(impactDir, -0.18);
+    state.coreFlare = 1.0;
+    state.hitStopTimer = 0.032; // Crisp 32ms hit-stop frame emphasis
+
+    if (isPhaseAligned || proj.type.id !== 'SHARD') {
+      // VERIFIED SAT.SEC IMPACT -> Etch Z1, Grow Z2 MossCoral, Commit ACCUMULUM
+      const deltaAcc = isPhaseAligned ? 3 : 1;
+      state.accumulum += deltaAcc;
+      state.dust += (1.8 + Number(impulseKN) * 0.6) * (1 + state.deltaAccel);
+      state.shards += isPhaseAligned ? 1 : 0;
+      state.nicheIntegrity = Math.min(100, state.nicheIntegrity + 2);
+      state.outcome = 'CUTFIN ✓ · SAT.SEC';
+      state.lastImpulse = `${impulseKN} kN · VERIFIED`;
+
+      // Etch Z1 & grow Z2 MossCoral crystal spire
+      etchZ1Trace(impactDir, p.num);
+      if (isPhaseAligned) {
+        const ang = Math.atan2(impactDir.z, impactDir.x);
+        spawnMossCoralSpire(ang, 0.55 + Math.random() * 0.85, p.num);
+      }
+
+      // Project shockwave across Z0, Z2, and Z4 acrylic planes
+      spawnShockwaveRing(zLayers[0].group.position.y, p.num, 2.5);
+      spawnShockwaveRing(collideBlockGroup.position.y, 0xf0cd68, 2.9);
+      spawnShockwaveRing(zLayers[4].group.position.y, p.num, 2.2);
+      spawnImpactSparks(collideBlockGroup.position, p.num, 14);
+
+      sfx.playVerifiedImpact(proj.phaseIdx, Number(impulseKN) * 0.4);
+      addImpactLogEntry(
+        `SAT.SEC VERIFIED · +${deltaAcc} ACCUMULUM`,
+        `${proj.type.label} [${p.name}] · ${impulseKN} kN -> Z1 Etch + Z2 Spire`,
+        isPhaseAligned ? 'gold' : ''
+      );
+    } else {
+      // MISMATCHED ENTROPY IMPACT -> Niche Membrane Ripple
+      state.nicheIntegrity = Math.max(25, state.nicheIntegrity - 6);
+      state.outcome = 'HOLD · PHASE MISMATCH';
+      state.lastImpulse = `${impulseKN} kN · MISMATCH`;
+
+      spawnShockwaveRing(collideBlockGroup.position.y, 0xff6b6b, 2.4);
+      spawnImpactSparks(collideBlockGroup.position, 0xff6b6b, 12);
+      sfx.playDeflect();
+      addImpactLogEntry(
+        `PHASE MISMATCH [${p.name} ≠ ${PHASES[state.phaseIdx].name}]`,
+        `${proj.type.label} (${impulseKN} kN) · Niche Ripple -6%`,
+        'coral'
+      );
+    }
+  }
+
+  /**
+   * ============================================================================
+   * UI CONTROLS, SLIDERS, CAMERA PRESETS & RAYCAST INTERACTION
+   * ============================================================================
+   */
+  function setPhaseAlignment(idx) {
+    state.phaseIdx = ((idx % 4) + 4) % 4;
+    const p = PHASES[state.phaseIdx];
+
+    outerBlockFrame.material.color.setHex(p.num);
+    midPrismCore.material.emissive.setHex(p.num);
+    corePointLight.color.setHex(p.num);
+
+    const hdrPhase = document.getElementById('hdr-phase');
+    hdrPhase.textContent = p.name;
+    hdrPhase.style.color = p.hex;
+
+    document.querySelectorAll('.phase-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.phase) === state.phaseIdx);
+    });
+
+    sfx.playVerifiedImpact(state.phaseIdx, 0.7);
+  }
+
+  function selectZLayer(zIdx) {
+    state.selectedZ = zIdx;
+    document.querySelectorAll('.z-item').forEach(el => {
+      el.classList.toggle('selected', Number(el.dataset.z) === zIdx);
+    });
+    zLayers.forEach(zl => {
+      const sel = zl.idx === zIdx;
+      zl.mat.uniforms.uSelected.value = sel ? 1.0 : 0.0;
+      zl.border.material.color.setHex(sel ? 0xf0cd68 : 0x5ce1e6);
+      zl.border.material.opacity = sel ? 0.92 : 0.42;
+    });
+  }
+
+  function setPosture(posture) {
+    state.posture = posture;
+    document.querySelectorAll('.posture-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.posture === posture);
+    });
+    sfx.playVerifiedImpact(posture === 'STACK' ? 0 : (posture === 'FAN' ? 1 : 3), 0.8);
+  }
+
+  // Layer Stack Click & Mute Buttons
+  document.querySelectorAll('.z-item').forEach(el => {
+    el.addEventListener('click', (e) => {
+      if (e.target.classList.contains('z-eye')) return;
+      selectZLayer(Number(el.dataset.z));
+    });
+  });
+
+  document.querySelectorAll('.z-eye').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const idx = Number(btn.dataset.mute);
+      state.mutedZ[idx] = !state.mutedZ[idx];
+      zLayers[idx].group.visible = !state.mutedZ[idx];
+      btn.textContent = state.mutedZ[idx] ? 'OFF' : 'ON';
+      document.querySelector(`.z-item[data-z="${idx}"]`).classList.toggle('muted', state.mutedZ[idx]);
+    });
+  });
+
+  // Sliders & Stance Pills
+  document.getElementById('slider-activity').addEventListener('input', (e) => {
+    state.activity = Number(e.target.value) / 100;
+    document.getElementById('val-activity').textContent = `+${state.activity.toFixed(2)}`;
+  });
+
+  document.getElementById('slider-delta').addEventListener('input', (e) => {
+    state.deltaAccel = Number(e.target.value) / 100;
+    document.getElementById('val-delta').textContent = `+${state.deltaAccel.toFixed(2)}`;
+    zLayers.forEach(zl => { zl.mat.uniforms.uDeltaDelta.value = state.deltaAccel; });
+  });
+
+  document.getElementById('slider-hue').addEventListener('input', (e) => {
+    state.hueShift = Number(e.target.value);
+    const s = state.hueShift >= 0 ? '+' : '';
+    document.getElementById('val-hue').textContent = `${s}${state.hueShift.toFixed(1)}°`;
+    zLayers.forEach(zl => { zl.mat.uniforms.uHue.value = state.hueShift; });
+  });
+
+  document.querySelectorAll('[data-stance]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.stance = btn.dataset.stance;
+      document.querySelectorAll('[data-stance]').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  document.querySelectorAll('.phase-btn').forEach(btn => {
+    btn.addEventListener('click', () => setPhaseAlignment(Number(btn.dataset.phase)));
+  });
+
+  document.querySelectorAll('.posture-btn').forEach(btn => {
+    btn.addEventListener('click', () => setPosture(btn.dataset.posture));
+  });
+
+  // Top & Panel Action Buttons
+  document.getElementById('btn-strike').addEventListener('click', triggerKineticPulse);
+  document.getElementById('btn-panel-strike').addEventListener('click', triggerKineticPulse);
+  document.getElementById('btn-wave').addEventListener('click', triggerCollideWave);
+  document.getElementById('btn-panel-wave').addEventListener('click', triggerCollideWave);
+
+  document.getElementById('btn-auto').addEventListener('click', (e) => {
+    state.autoMode = !state.autoMode;
+    e.target.classList.toggle('active', state.autoMode);
+    e.target.textContent = state.autoMode ? 'AUTO: ON [A]' : 'AUTO: OFF [A]';
+  });
+
+  document.getElementById('btn-cam').addEventListener('click', (e) => {
+    state.camMode = (state.camMode + 1) % 3;
+    const labels = ['CAM: ISO [C]', 'CAM: TOP-Z [C]', 'CAM: CORE [C]'];
+    e.target.textContent = labels[state.camMode];
+    if (state.camMode === 0) {
+      orbit.targetTheta = 0.66; orbit.targetPhi = 1.02; orbit.targetRadius = 14.4;
+    } else if (state.camMode === 1) {
+      orbit.targetTheta = 0.01; orbit.targetPhi = 0.14; orbit.targetRadius = 13.8;
+    } else {
+      orbit.targetTheta = 0.78; orbit.targetPhi = 1.24; orbit.targetRadius = 7.4;
+    }
+  });
+
+  document.getElementById('btn-sfx').addEventListener('click', (e) => {
+    sfx.enabled = !sfx.enabled;
+    e.target.classList.toggle('active', sfx.enabled);
+    e.target.textContent = sfx.enabled ? 'SFX: ON' : 'SFX: OFF';
+  });
+
+  // Collapsible Cards
+  document.querySelectorAll('[data-collapse]').forEach(hdr => {
+    hdr.addEventListener('click', () => {
+      const card = document.getElementById(hdr.dataset.collapse);
+      card.classList.toggle('collapsed');
+      hdr.querySelector('.card-hdr-toggle').textContent = card.classList.contains('collapsed') ? '[+]' : '[−]';
+    });
+  });
+
+  // Keyboard Shortcuts
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      triggerKineticPulse();
+    } else if (e.code === 'KeyW') {
+      triggerCollideWave();
+    } else if (e.code === 'KeyA') {
+      document.getElementById('btn-auto').click();
+    } else if (e.code === 'KeyC') {
+      document.getElementById('btn-cam').click();
+    } else if (e.code === 'KeyM') {
+      document.getElementById('btn-sfx').click();
+    } else if (['Digit1', 'Digit2', 'Digit3', 'Digit4'].includes(e.code)) {
+      setPhaseAlignment(Number(e.code.replace('Digit', '')) - 1);
+    }
+  });
+
+  // Pointer Orbit & Click-on-CollideImpact-Block Raycast
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+    orbit.dragging = true;
+    orbit.lx = orbit.dx = e.clientX;
+    orbit.ly = orbit.dy = e.clientY;
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!orbit.dragging) return;
+    const vx = e.clientX - orbit.lx;
+    const vy = e.clientY - orbit.ly;
+    orbit.lx = e.clientX;
+    orbit.ly = e.clientY;
+    orbit.targetTheta -= vx * 0.0065;
+    orbit.targetPhi = Math.max(0.12, Math.min(Math.PI - 0.14, orbit.targetPhi - vy * 0.0065));
+  });
+
+  window.addEventListener('pointerup', (e) => {
+    if (!orbit.dragging) return;
+    orbit.dragging = false;
+    if (Math.hypot(e.clientX - orbit.dx, e.clientY - orbit.dy) < 6) {
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+
+      if (raycaster.intersectObject(blockHitSphere).length > 0) {
+        triggerKineticPulse();
+        return;
+      }
+
+      const activePlanes = zLayers.filter((_, i) => !state.mutedZ[i]).map(z => z.plane);
+      const hits = raycaster.intersectObjects(activePlanes);
+      if (hits.length > 0) {
+        selectZLayer(hits[0].object.userData.zIndex);
+      }
+    }
+  });
+
+  renderer.domElement.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    orbit.targetRadius = Math.max(5.5, Math.min(26, orbit.targetRadius + e.deltaY * 0.012));
+  }, { passive: false });
+
+  /**
+   * ============================================================================
+   * MAIN SIMULATION & RENDER LOOP
+   * ============================================================================
+   */
+  function syncTelemetry() {
+    document.getElementById('hdr-accumulum').textContent = String(state.accumulum).padStart(4, '0');
+    document.getElementById('hdr-niche').textContent = `${Math.round(state.nicheIntegrity)}%`;
+    document.getElementById('val-outcome').textContent = state.outcome;
+    document.getElementById('tel-impulse').textContent = state.lastImpulse;
+    document.getElementById('tel-growth').textContent = `${String(state.etchTraces.length).padStart(2, '0')} TRACES · ${String(state.coralSpires.length).padStart(2, '0')} SPIRES`;
+    document.getElementById('stat-dust').textContent = state.dust.toFixed(1);
+    document.getElementById('stat-shards').textContent = String(state.shards);
+    document.getElementById('stat-deflects').textContent = String(state.deflects);
+  }
+
+  function update(rawDt) {
+    const dt = Math.min(rawDt, 0.05);
+    state.elapsed += dt;
+
+    // Brief hit-stop freeze frame on high-energy CollideImpact Block strikes
+    if (state.hitStopTimer > 0) {
+      state.hitStopTimer = Math.max(0, state.hitStopTimer - dt);
+      return;
+    }
+
+    state.coreFlare = Math.max(0, state.coreFlare - dt * 2.2);
+    state.coreRecoil.multiplyScalar(Math.pow(0.82, dt * 60));
+
+    // 1. Update Z0-Z4 Virtual Acrylic Stack Postures (STACK / FAN / FOLD)
+    zLayers.forEach((zl, idx) => {
+      zl.mat.uniforms.uTime.value = state.elapsed;
+      zl.mat.uniforms.uFlare.value = state.coreFlare;
+
+      let targetY = zl.baseY + Math.sin(state.elapsed * 0.9 + idx * 0.65) * 0.04;
+      let targetX = 0;
+      let targetRotX = 0;
+      let targetRotZ = state.stance === 'DRIFT' ? Math.sin(state.elapsed * 0.65 + idx) * 0.14 : 0;
+      let targetScale = 1.0;
+
+      if (state.posture === 'FAN') {
+        targetY = (idx - 2) * 0.85;
+        targetX = (idx - 2) * 0.54;
+        targetRotZ = -(idx - 2) * 0.19;
+        targetScale = 0.96;
+      } else if (state.posture === 'FOLD') {
+        targetY = (idx - 2) * 0.18;
+        targetRotX = (idx % 2 === 0 ? 1 : -1) * 0.14;
+        targetScale = 0.72;
+      }
+
+      zl.group.position.x += (targetX - zl.group.position.x) * Math.min(1, dt * 5.5);
+      zl.group.position.y += (targetY - zl.group.position.y) * Math.min(1, dt * 5.5);
+      zl.group.rotation.x += (targetRotX - zl.group.rotation.x) * Math.min(1, dt * 5.5);
+      zl.group.rotation.z += (targetRotZ - zl.group.rotation.z) * Math.min(1, dt * 5.5);
+      zl.group.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), Math.min(1, dt * 5.5));
+    });
+
+    // 2. Central CollideImpact Block Position (Z2/Z3 midpoint) & Rotation
+    const midY = (zLayers[2].group.position.y + zLayers[3].group.position.y) * 0.5;
+    collideBlockGroup.position.set(state.coreRecoil.x, midY + state.coreRecoil.y, state.coreRecoil.z);
+
+    const spinMult = state.stance === 'LOCK' ? 0.35 : (1.0 + state.deltaAccel * 1.4);
+    outerBlockFrame.rotation.y += dt * 0.85 * spinMult;
+    outerBlockFrame.rotation.x += dt * 0.45 * spinMult;
+    midPrismCore.rotation.y -= dt * 1.35 * spinMult;
+    innerStarCore.rotation.z += dt * 2.1 * spinMult;
+    const pulseScale = 1.0 + state.coreFlare * 0.28 + Math.sin(state.elapsed * 3.2) * 0.05;
+    collideBlockGroup.scale.setScalar(pulseScale);
+
+    // 3. BOT-02 AEGIS Perimeter Guardian Orbit (Deflects unaligned Entropy Shards at R = 2.35)
+    state.aegis.angle += dt * (1.85 + state.activity * 1.1);
+    aegisGuardianMesh.position.set(
+      Math.cos(state.aegis.angle) * state.aegis.radius,
+      0,
+      Math.sin(state.aegis.angle) * state.aegis.radius
+    );
+    aegisGuardianMesh.rotation.y -= dt * 3.4;
+
+    // 4. Autonomous Kinetic Entity Spawner
+    if (state.autoMode) {
+      state.spawnTimer -= dt;
+      if (state.spawnTimer <= 0) {
+        state.spawnTimer = Math.max(0.45, 1.35 - state.activity * 0.75);
+        // 75% chance to spawn phase-aligned entity, 25% random entropy shard
+        const pIdx = Math.random() < 0.75 ? state.phaseIdx : Math.floor(Math.random() * 4);
+        const tIdx = pIdx === state.phaseIdx ? Math.floor(Math.random() * 4) : 4;
+        spawnKineticEntity(pIdx, tIdx, 1.0);
+      }
+    }
+
+    // 5. Update Converging Kinetic Entities & Check Collisions
+    const aegisWorldPos = new THREE.Vector3();
+    aegisGuardianMesh.getWorldPosition(aegisWorldPos);
+
+    for (let i = state.projectiles.length - 1; i >= 0; i--) {
+      const proj = state.projectiles[i];
+      // Steer smoothly toward current CollideImpact Block center
+      const toBlock = collideBlockGroup.position.clone().sub(proj.group.position);
+      const dist = toBlock.length();
+      const speed = proj.vel.length();
+      proj.vel.copy(toBlock.normalize().multiplyScalar(speed));
+      proj.group.position.addScaledVector(proj.vel, dt);
+      proj.group.lookAt(collideBlockGroup.position);
+      proj.body.rotation.z += dt * 4.5;
+
+      // Check BOT-02 AEGIS Perimeter Deflection on mismatched Entropy Shards
+      if (proj.type.id === 'SHARD' && proj.phaseIdx !== state.phaseIdx) {
+        if (proj.group.position.distanceTo(aegisWorldPos) < 0.62) {
+          state.deflects += 1;
+          state.dust += 2.2;
+          state.lastImpulse = `AEGIS DEFLECT · +2.2 DUST`;
+          spawnShockwaveRing(proj.group.position.y, 0xf0cd68, 1.5);
+          spawnImpactSparks(proj.group.position, 0xf0cd68, 9);
+          sfx.playDeflect();
+          addImpactLogEntry(
+            `AEGIS PERIMETER DEFLECT`,
+            `Intercepted mismatched [${PHASES[proj.phaseIdx].name}] shard at Niche boundary`,
+            'violet'
+          );
+          projectorRoot.remove(proj.group);
+          state.projectiles.splice(i, 1);
+          continue;
+        }
+      }
+
+      // Check Impact with Central CollideImpact Block
+      if (dist <= 0.66) {
+        resolveBlockCollision(proj);
+        projectorRoot.remove(proj.group);
+        state.projectiles.splice(i, 1);
+      }
+    }
+
+    // 6. Z2 MossCoral & Z4 Glyph Pulse
+    z2Sub.rotation.y += dt * 0.16;
+    z4Dots.forEach((dot, idx) => {
+      dot.scale.setScalar(0.75 + Math.sin(state.elapsed * 3.4 + idx * 0.45) * 0.35 + state.coreFlare * 0.4);
+    });
+
+    // 7. Shockwave Rings & Impact Sparks
+    for (let i = state.shockwaves.length - 1; i >= 0; i--) {
+      const sw = state.shockwaves[i];
+      sw.life -= dt;
+      if (sw.life <= 0) {
+        projectorRoot.remove(sw.mesh);
+        state.shockwaves.splice(i, 1);
+        continue;
+      }
+      const prog = 1 - sw.life / sw.maxLife;
+      const sc = 1 + prog * (sw.maxScale / 0.25);
+      sw.mesh.scale.set(sc, sc, 1);
+      sw.mesh.material.opacity = (1 - prog) * 0.88;
+    }
+
+    for (let i = state.sparks.length - 1; i >= 0; i--) {
+      const sp = state.sparks[i];
+      sp.life -= dt;
+      if (sp.life <= 0) {
+        projectorRoot.remove(sp.mesh);
+        state.sparks.splice(i, 1);
+        continue;
+      }
+      sp.mesh.position.addScaledVector(sp.vel, dt);
+      sp.vel.multiplyScalar(0.92);
+      sp.mesh.scale.setScalar(sp.life / sp.maxLife);
+    }
+
+    // 8. Smooth Camera Orbit
+    orbit.theta += (orbit.targetTheta - orbit.theta) * Math.min(1, dt * 8);
+    orbit.phi += (orbit.targetPhi - orbit.phi) * Math.min(1, dt * 8);
+    orbit.radius += (orbit.targetRadius - orbit.radius) * Math.min(1, dt * 8);
+
+    const sinP = Math.sin(orbit.phi);
+    camera.position.set(
+      orbit.radius * sinP * Math.sin(orbit.theta),
+      orbit.radius * Math.cos(orbit.phi),
+      orbit.radius * sinP * Math.cos(orbit.theta)
+    );
+    camera.lookAt(0, 0.05, 0);
+
+    syncTelemetry();
+  }
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  let lastTime = performance.now();
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = (now - lastTime) / 1000;
+    lastTime = now;
+    update(dt);
+    renderer.render(scene, camera);
+  }
+
+  window.onload = () => {
+    setPhaseAlignment(0);
+    selectZLayer(3);
+    addImpactLogEntry(
+      'COLLIDEIMPACT ENGINE ONLINE',
+      'Z0–Z4 Acrylic Stack & Resolver Core ready for kinetic convergence',
+      'gold'
+    );
+    // Launch an initial 3-vector strike immediately on load
+    for (let i = 0; i < 3; i++) spawnKineticEntity(0, i, 1.15);
+    animate(performance.now());
+  };
+})();
+</script>
+</body>
+</html>

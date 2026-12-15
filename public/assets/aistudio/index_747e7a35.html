@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ADOnAI Remaster Hub</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #000;
+      color: #dcebe6;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .shell {
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px;
+      border-bottom: 1px solid #24433d;
+      background: #06100eee;
+      overflow: auto;
+    }
+    .brand {
+      font-weight: 900;
+      color: #73ead4;
+      margin-right: auto;
+      white-space: nowrap;
+    }
+    .nav {
+      font: inherit;
+      font-size: 10px;
+      color: #dcebe6;
+      background: #0c1916;
+      border: 1px solid #31554c;
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav.active {
+      color: #f0cd68;
+      border-color: #f0cd68;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+    @media (max-width: 700px) {
+      .brand { display: none; }
+    }
+    .status {
+      display: flex;
+      gap: 6px;
+      margin-left: 8px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #73ead4;
+      box-shadow: 0 0 10px #73ead4;
+    }
+    .home {
+      color: #9b9276;
+      font-size: 9px;
+      white-space: nowrap;
+    }
+    @media (max-width: 900px) {
+      .status, .home { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="bar">
+      <span class="brand">ADOnAI // REMASTER HUB</span>
+      <span class="home">ACRYLIC · AMOLED · NICHE · RESOLVER</span>
+      <button class="nav active" data-src="adonai-standalone-runtime.html">SWARM3D // SAVER</button>
+      <button class="nav" data-src="adonai-prototype.html">CO-OP + EGG</button>
+      <button class="nav" data-src="collide-projector.html">ETCH.PROJECTION</button>
+      <button class="nav" data-src="projects/choral-reactor/index.html">CHORAL.REACTOR</button>
+      <button class="nav" data-src="projects/trustgate-guardian/index.html">TRUSTGATE</button>
+      <button class="nav" data-src="projects/golden-star/index.html">GOLDEN STAR</button>
+      <button class="nav" data-src="projects/fair-star/index.html">FAIR STAR</button>
+      <span class="status" title="render surface online"><span class="dot"></span></span>
+    </nav>
+    <iframe title="ADOnAI remaster project" src="adonai-standalone-runtime.html"></iframe>
+  </div>
+  <script>
+    const frame = document.querySelector('iframe');
+    document.querySelectorAll('[data-src]').forEach((b) =>
+      b.addEventListener('click', () => {
+        document.querySelectorAll('[data-src]').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        frame.src = b.dataset.src;
+      })
+    );
+  </script>
+</body>
+</html>

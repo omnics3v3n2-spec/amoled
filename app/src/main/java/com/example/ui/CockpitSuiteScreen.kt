@@ -53,6 +53,22 @@ fun CockpitSuiteScreen(viewModel: CockpitViewModel) {
         else -> Color(0x33FFFFFF)
     }
 
+    if (uiState.activeAsset != null) {
+        WebViewViewerScreen(
+            assetFileName = uiState.activeAsset!!,
+            title = if (uiState.activeAsset!!.contains("tacholo")) "TACHOLO EMIT-SCAN PROJECTOR" else "PHONE.EDGE SAFE SENSOR",
+            onBack = { viewModel.openWebViewAsset(null) }
+        )
+        return
+    }
+
+    if (uiState.showCanvasDiagram) {
+        PixelStateMachineCanvasScreen(viewModel = viewModel) {
+            viewModel.toggleCanvasDiagram()
+        }
+        return
+    }
+
     if (uiState.revoked || uiState.fsmStateId == "S4") {
         Box(
             modifier = Modifier
@@ -246,6 +262,16 @@ fun CockpitSuiteScreen(viewModel: CockpitViewModel) {
                     }
 
                     Button(
+                        onClick = { viewModel.toggleCanvasDiagram() },
+                        colors = ButtonDefaults.buttonColors(containerColor = voidBlack, contentColor = sentinelAmber),
+                        border = BorderStroke(1.dp, sentinelAmber.copy(alpha = 0.7f)),
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
+                        modifier = Modifier.testTag("btn_fsm_diagram")
+                    ) {
+                        Text("FSM 📊", fontSize = 10.sp, fontFamily = FontFamily.Monospace)
+                    }
+
+                    Button(
                         onClick = { viewModel.revokeAndRest() },
                         colors = ButtonDefaults.buttonColors(containerColor = voidBlack, contentColor = revokeCrimson),
                         border = BorderStroke(1.dp, revokeCrimson.copy(alpha = 0.7f)),
@@ -306,7 +332,13 @@ fun CockpitSuiteScreen(viewModel: CockpitViewModel) {
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { viewModel.inspectSurface(surf.id) }
+                            .clickable {
+                                if (surf.hiddenLink != null && (surf.hiddenLink.endsWith(".html"))) {
+                                    viewModel.openWebViewAsset(surf.hiddenLink)
+                                } else {
+                                    viewModel.inspectSurface(surf.id)
+                                }
+                            }
                             .testTag("surface_card_${surf.id}"),
                         color = if (uiState.fsmStateId == "S3") voidBlack else Color(0x140F172A),
                         border = BorderStroke(1.dp, if (isHot) phosphorCyan else hairline)
@@ -350,7 +382,13 @@ fun CockpitSuiteScreen(viewModel: CockpitViewModel) {
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 if (uiState.fsmStateId != "S2" && uiState.fsmStateId != "S3") {
-                                    Text("DETAIL →", color = phosphorCyan, fontSize = 9.5.sp, fontFamily = FontFamily.Monospace)
+                                    Text(
+                                        text = if (surf.hiddenLink != null && surf.hiddenLink.endsWith(".html")) "AMOLED WEBVIEW →" else "DETAIL →",
+                                        color = if (surf.hiddenLink != null) sentinelAmber else phosphorCyan,
+                                        fontSize = 9.5.sp,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontWeight = FontWeight.Bold
+                                    )
                                 }
                             }
                             Text(

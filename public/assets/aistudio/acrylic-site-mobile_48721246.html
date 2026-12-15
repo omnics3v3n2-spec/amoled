@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070b11">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>ETCH.VISUAL — Mobile Acrylic Layer</title>
+<style>
+:root{--ink:#eef3f8;--dim:#a9b5c3;--accent:#5ea1ff;--ok:#24e5b3;--line:rgba(255,255,255,.16);--bg:#070b11;--glass:rgba(16,25,38,.68);--r:18px;--font:"Segoe UI",system-ui,sans-serif;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{min-width:320px;margin:0;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:var(--font)}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}.fallback #gl{display:none}
+.glass{position:relative;border:1px solid var(--line);border-radius:var(--r);background:var(--glass);box-shadow:0 12px 36px rgba(0,0,0,.24);overflow:hidden}.webgl .glass{background:transparent}
+.topbar{position:fixed;z-index:6;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;align-items:center;gap:12px;padding:12px 14px}.brand{font-weight:750;letter-spacing:.13em;font-size:13px}.spacer{flex:1}.pill{font:10px var(--mono);white-space:nowrap;padding:6px 9px;border:1px solid var(--line);border-radius:999px;color:var(--ok)}
+main{position:relative;z-index:2;width:min(100%,1180px);margin:auto;padding:calc(82px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(100px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}.stack{display:grid;gap:14px}.panel{padding:20px}.eyebrow{margin-bottom:10px;color:var(--ok);font:10px var(--mono);letter-spacing:.18em;text-transform:uppercase}h1{margin:0 0 14px;font-size:clamp(34px,11vw,54px);line-height:1;letter-spacing:-.035em}h2{font-size:24px;margin:36px 2px 14px}h3{margin:0 0 7px;font-size:17px}p{margin:0;color:var(--dim);font-size:16px;line-height:1.55}.actions{display:grid;gap:10px;margin-top:20px}.btn{display:flex;min-height:48px;align-items:center;justify-content:center;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:700;text-decoration:none}.btn.primary{background:var(--accent);border-color:transparent;color:white}.pipeline{display:grid;gap:9px;font:12px var(--mono)}.pipeline div,.metric{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:11px}.pipeline b{color:var(--ok);font-weight:500}.cards{display:grid;gap:12px}.z{float:right;color:var(--dim);font:10px var(--mono)}
+.controls{display:grid;gap:17px}.control-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:6px;color:var(--dim);font-size:13px}.control-head output{color:var(--ink);font-family:var(--mono)}input[type=range]{width:100%;min-height:44px;accent-color:var(--accent)}select{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#111b28;color:var(--ink)}.term{font:11px/1.7 var(--mono);overflow-wrap:anywhere}.term .ok{color:var(--ok)}.term .dim{color:var(--dim)}
+.bottomnav{position:fixed;z-index:7;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);padding:6px}.bottomnav a{min-height:44px;display:grid;place-items:center;border-radius:11px;color:var(--dim);text-decoration:none;font-size:12px}.bottomnav a:focus-visible,.btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid white;outline-offset:2px}.status{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.metric{display:block;text-align:center;padding:9px 5px}.metric b{display:block;font:12px var(--mono)}.metric small{color:var(--dim);font-size:9px}
+@media(min-width:700px){main{padding-inline:24px}.hero{grid-template-columns:1.35fr 1fr}.cards{grid-template-columns:repeat(3,1fr)}.actions{grid-template-columns:auto auto;justify-content:start}.btn{padding-inline:22px}.controls{grid-template-columns:1fr 1fr}.bottomnav{left:50%;right:auto;width:420px;transform:translateX(-50%)}}
+@media(min-width:960px){main{padding-top:104px}.panel{padding:28px}.bottomnav{display:none}.topbar{left:clamp(24px,5vw,72px);right:clamp(24px,5vw,72px)}h1{font-size:64px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body class="fallback">
+<canvas id="gl" aria-hidden="true"></canvas>
+<header class="glass topbar" data-z="3"><span class="brand">ETCH.VISUAL</span><span class="spacer"></span><span class="pill" id="qualityPill">QUALITY AUTO</span></header>
+<main>
+<section id="platform" class="stack hero">
+<article class="glass panel" data-z="2"><div class="eyebrow">Mobile acrylic projection layer</div><h1>One substrate.<br>Every surface.</h1><p>A touch-first DenseUI field that scales its WebGL workload to the device while preserving one continuous optical scene.</p><div class="actions"><a class="btn primary" href="#layers">Explore layers</a><a class="btn" href="#console">Open console</a></div></article>
+<aside class="glass panel" data-z="1"><div class="eyebrow">Adaptive pipeline</div><div class="pipeline"><div><span>SCENE</span><b>shared</b></div><div><span>QUALITY</span><b id="qName">auto</b></div><div><span>DPR</span><b id="qDpr">—</b></div><div><span>BLUR</span><b id="qBlur">—</b></div><div><span>MOTION</span><b id="qMotion">—</b></div></div></aside>
+</section>
+<section id="layers"><h2>Depth stack</h2><div class="cards"><article class="glass panel" data-z="1"><span class="z">Z1</span><h3>Passive glass</h3><p>Quiet ambient rails with lower blur and tint.</p></article><article class="glass panel" data-z="2"><span class="z">Z2</span><h3>Working surface</h3><p>Readable material for controls, content, and terminals.</p></article><article class="glass panel" data-z="3"><span class="z">Z3</span><h3>Floating control</h3><p>Stronger edge light for navigation and status.</p></article></div>
+<div class="glass panel controls" data-z="2" style="margin-top:14px"><div><div class="control-head"><label for="blur">Acrylic intensity</label><output id="blurOut">1.00</output></div><input id="blur" type="range" min="0" max="2" step="0.01" value="1"></div><div><div class="control-head"><label for="tint">Tint strength</label><output id="tintOut">0.52</output></div><input id="tint" type="range" min="0" max="1" step="0.01" value="0.52"></div><div><div class="control-head"><label for="quality">Rendering quality</label></div><select id="quality"><option value="auto">Auto</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div><div class="status" aria-live="polite"><div class="metric"><b id="fps">—</b><small>FPS</small></div><div class="metric"><b id="scale">—</b><small>RENDER SCALE</small></div><div class="metric"><b id="panels">0</b><small>PANELS</small></div></div></div></section>
+<section id="console"><h2>Console</h2><div class="glass panel term" data-z="2"><div><span class="dim">[MOBILE]</span> INPUT <span class="ok">✓</span> coarse-pointer ready</div><div><span class="dim">[FIELD]</span> ACRYLIC <span class="ok">✓</span> shared scene online</div><div><span class="dim">[AUTO]</span> QUALITY <span class="ok">✓</span> frame-budget governor active</div><div><span class="dim">[SYSTEM]</span> FALLBACK <span class="ok">✓</span> CSS glass available</div></div></section>
+</main>
+<nav class="glass bottomnav" aria-label="Primary"><a href="#platform">Platform</a><a href="#layers">Layers</a><a href="#console">Console</a></nav>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const $=s=>document.querySelector(s), canvas=$('#gl');
+const coarse=matchMedia('(pointer:coarse)').matches, reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const tiers={low:{dpr:1,scale:.55,blobs:4,blur:0,motion:.35},medium:{dpr:1.25,scale:.72,blobs:6,blur:1,motion:.65},high:{dpr:Math.min(devicePixelRatio,2),scale:1,blobs:9,blur:2,motion:1}};
+let mode='auto', active=(coarse||innerWidth<700)?'low':'medium', userBlur=1, userTint=.52, renderer;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',alpha:false});document.body.classList.replace('fallback','webgl')}catch(e){$('#qualityPill').textContent='CSS FALLBACK';throw e}
+const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(50,1,.1,100);cam.position.z=8;
+const bgMat=new THREE.ShaderMaterial({uniforms:{t:{value:0}},depthWrite:false,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,.999,1.);}',fragmentShader:'varying vec2 v;uniform float t;void main(){vec2 p=v*2.-1.;float a=sin(p.x*2.+t*.18)+sin(p.y*2.7-t*.14);vec3 c=mix(vec3(.015,.025,.05),vec3(.04,.13,.24),.5+.5*sin(a));c+=vec3(0.,.28,.22)*smoothstep(.75,0.,length(p-vec2(-.55,.35)));c+=vec3(.24,.06,.36)*smoothstep(.8,0.,length(p-vec2(.65,-.45)));gl_FragColor=vec4(c,1.);}'});const bg=new THREE.Mesh(new THREE.PlaneGeometry(2,2),bgMat);bg.frustumCulled=false;scene.add(bg,new THREE.AmbientLight(0xffffff,1));
+const blobs=[];for(let i=0;i<9;i++){const c=[0x24e5b3,0x5ea1ff,0xa855f7][i%3],m=new THREE.Mesh(new THREE.IcosahedronGeometry(.55+(i%3)*.18,2),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.55,roughness:.4}));m.userData={r:2+(i%4),o:i*.8,y:(i%3-1)*1.8};scene.add(m);blobs.push(m)}
+function applyQuality(name){active=name;const q=tiers[name];renderer.setPixelRatio(q.dpr*q.scale);blobs.forEach((b,i)=>b.visible=i<q.blobs);resize();$('#qName').textContent=name;$('#qDpr').textContent=q.dpr.toFixed(2);$('#qBlur').textContent=['off','light','full'][q.blur];$('#qMotion').textContent=Math.round(q.motion*100)+'%';$('#qualityPill').textContent='QUALITY '+name.toUpperCase();$('#scale').textContent=Math.round(q.scale*100)+'%'}
+function resize(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',()=>{clearTimeout(resize._t);resize._t=setTimeout(resize,120)});
+$('#panels').textContent=document.querySelectorAll('.glass').length;$('#quality').addEventListener('change',e=>{mode=e.target.value;applyQuality(mode==='auto'?((coarse||innerWidth<700)?'low':'medium'):mode)});for(const id of ['blur','tint'])$('#'+id).addEventListener('input',e=>{const v=+e.target.value;$('#'+id+'Out').value=v.toFixed(2);if(id==='blur')userBlur=v;else userTint=v});
+let mx=.5,my=.5;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth;my=e.clientY/innerHeight},{passive:true});
+let last=performance.now(),frames=0,sample=last,slow=0,fast=0;function frame(now){const q=tiers[active],dt=Math.min((now-last)/1000,.05);last=now;frames++;const t=now/1000;bgMat.uniforms.t.value=reduced?0:t*q.motion;blobs.forEach((b,i)=>{if(!b.visible)return;b.position.set(Math.cos(t*.12*q.motion+b.userData.o)*b.userData.r,b.userData.y+Math.sin(t*.16+b.userData.o)*.5,Math.sin(t*.1+b.userData.o));b.rotation.x+=dt*.15*q.motion;b.rotation.y+=dt*.2*q.motion});cam.position.x+=(((mx-.5)*.8*q.motion)-cam.position.x)*.04;cam.position.y+=((-(my-.5)*.55*q.motion)-cam.position.y)*.04;cam.lookAt(0,0,0);renderer.render(scene,cam);if(now-sample>1000){const fps=Math.round(frames*1000/(now-sample));$('#fps').textContent=fps;frames=0;sample=now;if(mode==='auto'){slow=fps<42?slow+1:0;fast=fps>56?fast+1:0;if(slow>=2&&active==='medium'){applyQuality('low');slow=0}else if(slow>=2&&active==='high'){applyQuality('medium');slow=0}else if(fast>=5&&active==='low'&&!coarse){applyQuality('medium');fast=0}}}requestAnimationFrame(frame)}
+applyQuality(active);requestAnimationFrame(frame);
+</script>
+
+<script>
+if ('serviceWorker' in navigator) { addEventListener('load', () => navigator.serviceWorker.register('./sw.js')); }
+</script>
+</body>
+</html>

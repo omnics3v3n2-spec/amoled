@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AUTO.SUI // LIFE-RPG AI PROFILE OS — VITE:5173</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cinzel, Inter, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Three.js r128 + OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <style>
+        :root {
+            --bg-obsidian: #05070d;
+            --gold-starfair: #f5c84c;
+            --cyan-electric: #38bdf8;
+            --emerald-neuro: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-obsidian);
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+        }
+
+        .font-astral { font-family: 'Cinzel', serif; }
+        .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+
+        /* Full-Viewport Three.js Canvas */
+        #three-canvas-wrap {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+        #three-canvas-wrap:active {
+            cursor: grabbing;
+        }
+
+        /* Subtle Tactical Grid & Scanline Overlay */
+        .tactical-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            background-image:
+                radial-gradient(circle at 50% 50%, transparent 45%, rgba(3, 5, 10, 0.72) 100%),
+                linear-gradient(to right, rgba(245, 200, 76, 0.035) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(56, 189, 248, 0.035) 1px, transparent 1px);
+            background-size: 100% 100%, 44px 44px, 44px 44px;
+        }
+
+        /* Glassmorphic HUD Panels */
+        .hud-panel {
+            background: rgba(8, 12, 22, 0.68);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(245, 200, 76, 0.24);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 248, 220, 0.08);
+        }
+
+        .hud-btn {
+            background: rgba(13, 19, 34, 0.82);
+            border: 1px solid rgba(245, 200, 76, 0.28);
+            transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .hud-btn:hover {
+            border-color: rgba(245, 200, 76, 0.75);
+            background: rgba(245, 200, 76, 0.15);
+            transform: translateY(-1px);
+        }
+        .hud-btn:active {
+            transform: scale(0.97);
+        }
+
+        .hud-btn.active-gold {
+            background: linear-gradient(135deg, rgba(245, 200, 76, 0.3), rgba(217, 119, 6, 0.18));
+            border-color: #f5c84c;
+            color: #fffbeb;
+            box-shadow: 0 0 18px rgba(245, 200, 76, 0.32);
+        }
+        .hud-btn.active-cyan {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(2, 132, 199, 0.18));
+            border-color: #38bdf8;
+            color: #f0f9ff;
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.32);
+        }
+        .hud-btn.active-emerald {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(5, 150, 105, 0.18));
+            border-color: #10b981;
+            color: #ecfdf5;
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.32);
+        }
+
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #fffbeb 0%, #f5c84c 50%, #d97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Level-Up Screen Flash */
+        #levelup-flash {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            pointer-events: none;
+            opacity: 0;
+            background: radial-gradient(circle at center, rgba(245, 200, 76, 0.45) 0%, rgba(56, 189, 248, 0.2) 50%, transparent 80%);
+            transition: opacity 0.45s ease-out;
+        }
+
+        @keyframes pulsePing {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.45; }
+        }
+        .live-dot { animation: pulsePing 1.8s infinite ease-in-out; }
+
+        /* Custom Thin Scrollbar */
+        .thin-scroll::-webkit-scrollbar { width: 4px; }
+        .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+        .thin-scroll::-webkit-scrollbar-thumb { background: rgba(245, 200, 76, 0.3); border-radius: 999px; }
+    </style>
+</head>
+<body>
+
+    <!-- Full-Viewport Three.js 3D Canvas -->
+    <div id="three-canvas-wrap"></div>
+
+    <!-- Subtle Tactical Vignette & Coordinate Grid -->
+    <div class="tactical-overlay"></div>
+
+    <!-- Level-Up Flash Overlay -->
+    <div id="levelup-flash"></div>
+
+    <!-- Floating Level-Up Banner -->
+    <div id="levelup-banner" class="fixed top-20 left-1/2 -translate-x-1/2 z-30 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-3">
+        <div class="hud-panel rounded-2xl px-6 py-3 border-amber-300 text-center shadow-[0_0_35px_rgba(245,200,76,0.5)]">
+            <div class="text-[10px] font-mono-tech tracking-[0.25em] text-cyan-300 uppercase">SOVEREIGN ASCENSION</div>
+            <div id="levelup-banner-text" class="font-astral text-lg sm:text-xl font-extrabold gold-gradient-text">
+                LEVEL UP // RANK IV
+            </div>
+        </div>
+    </div>
+
+    <!-- HUD Layer (Pointer-Events-None wrapper so 3D Canvas stays 100% interactive) -->
+    <div class="fixed inset-0 z-10 pointer-events-none flex flex-col justify-between p-3 sm:p-5">
+
+        <!-- TOP BAR: Identity + XP/Combo Engine + Vite Dev Badge -->
+        <header class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5">
+            <!-- Brand & Sovereign Trait -->
+            <div class="pointer-events-auto hud-panel rounded-2xl px-3.5 py-2.5 flex items-center justify-between sm:justify-start gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-300/50 flex items-center justify-center shrink-0 shadow-[0_0_15px_rgba(245,200,76,0.28)]">
+                        <span class="font-astral text-base font-bold text-amber-300">✦</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="font-astral text-sm sm:text-base font-extrabold tracking-wider gold-gradient-text">
+                                AUTO.SUI // LIFE-RPG AI PROFILE OS
+                            </h1>
+                        </div>
+                        <div class="flex items-center gap-2 text-[10px] font-mono-tech text-slate-300">
+                            <span class="text-amber-300 font-semibold">TRAIT: THE TANGLED SOVEREIGN</span>
+                            <span class="text-slate-500">•</span>
+                            <span id="hud-level-tag" class="text-emerald-300 font-bold">LVL 07</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mobile Audio + Vite Trigger -->
+                <div class="flex lg:hidden items-center gap-1.5">
+                    <button id="btn-audio-mobile" class="hud-btn rounded-xl p-2 text-xs font-mono-tech text-amber-200 cursor-pointer" title="Toggle Synth Audio">🔊</button>
+                    <button id="btn-vite-mobile" class="hud-btn active-cyan rounded-xl px-2.5 py-1.5 text-[10px] font-mono-tech font-bold cursor-pointer">5173</button>
+                </div>
+            </div>
+
+            <!-- Center: Live XP Bar & Real-Time Combo Multiplier -->
+            <div class="pointer-events-auto hud-panel rounded-2xl px-4 py-2 flex-1 max-w-xl flex flex-col justify-center">
+                <div class="flex items-center justify-between text-[11px] font-mono-tech mb-1">
+                    <div class="flex items-center gap-2">
+                        <span class="text-slate-300">ASCENSION XP</span>
+                        <span id="hud-xp-text" class="text-amber-300 font-bold">640 / 1,000</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="hud-combo-badge" class="px-2 py-0.5 rounded bg-cyan-400/15 border border-cyan-300/40 text-cyan-300 font-bold">
+                            COMBO x1.0
+                        </span>
+                        <button id="btn-overdrive" class="hud-btn active-gold rounded-lg px-2.5 py-0.5 text-[10px] font-bold tracking-wider cursor-pointer">
+                            ⚡ OVERDRIVE SYNC
+                        </button>
+                    </div>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-950/90 border border-amber-400/25 overflow-hidden">
+                    <div id="hud-xp-fill" class="h-full bg-gradient-to-r from-amber-500 via-amber-300 to-cyan-300 transition-all duration-200" style="width: 64%;"></div>
+                </div>
+            </div>
+
+            <!-- Right: Vite Localhost:5173 Ready Pill & Sound Toggle -->
+            <div class="hidden lg:flex pointer-events-auto items-center gap-2">
+                <button id="btn-vite-modal" class="hud-btn active-cyan rounded-2xl px-3.5 py-2.5 text-xs font-mono-tech font-semibold flex items-center gap-2 cursor-pointer" title="Get drop-in Vite App.jsx / main.js Three.js code">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+                    <span>VITE // LOCALHOST:5173 READY</span>
+                </button>
+                <button id="btn-audio-desktop" class="hud-btn rounded-2xl p-2.5 text-xs font-mono-tech text-amber-200 cursor-pointer" title="Toggle Web Audio Synth SFX">
+                    🔊
+                </button>
+            </div>
+        </header>
+
+        <!-- MIDDLE LAYER: Left RPG Stats & Telemetry Ticker | Right 4-Node Architectural Matrix -->
+        <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 my-auto py-2">
+
+            <!-- Left Tactical Column: Live RPG Stats & AI Telemetry Ticker -->
+            <aside class="pointer-events-auto hud-panel rounded-2xl p-3 sm:p-3.5 w-full md:w-64 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between border-b border-amber-400/15 pb-1.5">
+                    <span class="text-[10px] font-mono-tech uppercase tracking-widest text-amber-300">SOVEREIGN TELEMETRY</span>
+                    <span id="hud-fps" class="text-[10px] font-mono-tech text-emerald-400">60 FPS</span>
+                </div>
+
+                <!-- 4 Core RPG Stats -->
+                <div class="grid grid-cols-2 gap-2 text-xs font-mono-tech">
+                    <div class="bg-slate-950/75 border border-amber-400/20 rounded-xl p-2">
+                        <div class="text-[9px] text-slate-400">SOVEREIGNTY</div>
+                        <div id="stat-sovereignty" class="text-sm font-bold text-amber-300">88</div>
+                    </div>
+                    <div class="bg-slate-950/75 border border-cyan-400/20 rounded-xl p-2">
+                        <div class="text-[9px] text-slate-400">FOCUS</div>
+                        <div id="stat-focus" class="text-sm font-bold text-cyan-300">92</div>
+                    </div>
+                    <div class="bg-slate-950/75 border border-emerald-400/20 rounded-xl p-2">
+                        <div class="text-[9px] text-slate-400">RESONANCE</div>
+                        <div id="stat-resonance" class="text-sm font-bold text-emerald-300">84</div>
+                    </div>
+                    <div class="bg-slate-950/75 border border-purple-400/20 rounded-xl p-2">
+                        <div class="text-[9px] text-slate-400">ENTROPY</div>
+                        <div id="stat-entropy" class="text-sm font-bold text-purple-300">37</div>
+                    </div>
+                </div>
+
+                <!-- Live AI Telemetry Ticker -->
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2">
+                    <div class="text-[9px] font-mono-tech text-cyan-300 uppercase mb-1 flex items-center justify-between">
+                        <span>AI TELEMETRY FEED</span>
+                        <span class="text-emerald-400">● LIVE</span>
+                    </div>
+                    <div id="telemetry-ticker" class="h-16 overflow-y-auto thin-scroll space-y-1 text-[10px] font-mono-tech text-slate-300 leading-tight">
+                        <div>&gt; [INIT] Sovereign Core online at 5173.</div>
+                        <div>&gt; [MATRIX] Tight · Secure · Tangled active.</div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Right Tactical Column: TIGHT · SECURE · TANGLED · DISCOVERY Matrix -->
+            <aside class="pointer-events-auto hud-panel rounded-2xl p-3 sm:p-3.5 w-full md:w-64 flex flex-col gap-2">
+                <div class="flex items-center justify-between border-b border-amber-400/15 pb-1.5">
+                    <span class="text-[10px] font-mono-tech uppercase tracking-widest text-cyan-300">ARCHITECTURAL MATRIX</span>
+                    <span class="text-[9px] font-mono-tech text-slate-400">4 MODES</span>
+                </div>
+
+                <button id="matrix-tight" class="hud-btn active-gold rounded-xl p-2.5 text-left cursor-pointer">
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono-tech text-xs font-bold tracking-wider">01 // TIGHT</span>
+                        <span id="badge-tight" class="text-[9px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-200">LOCKED</span>
+                    </div>
+                    <p class="text-[10px] text-slate-300 mt-0.5 leading-snug">Phase-locks gyroscopic rings & boosts precision vector alignment.</p>
+                </button>
+
+                <button id="matrix-secure" class="hud-btn active-emerald rounded-xl p-2.5 text-left cursor-pointer">
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono-tech text-xs font-bold tracking-wider">02 // SECURE</span>
+                        <span id="badge-secure" class="text-[9px] font-mono-tech px-1.5 py-0.5 rounded bg-emerald-400/20 text-emerald-200">SHIELD ON</span>
+                    </div>
+                    <p class="text-[10px] text-slate-300 mt-0.5 leading-snug">Raises geodesic hexagonal containment dome around the Core.</p>
+                </button>
+
+                <button id="matrix-tangled" class="hud-btn active-cyan rounded-xl p-2.5 text-left cursor-pointer">
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono-tech text-xs font-bold tracking-wider">03 // TANGLED</span>
+                        <span id="badge-tangled" class="text-[9px] font-mono-tech px-1.5 py-0.5 rounded bg-cyan-400/20 text-cyan-200">WEAVING</span>
+                    </div>
+                    <p class="text-[10px] text-slate-300 mt-0.5 leading-snug">Weaves live neural spline filaments between all orbiting shards.</p>
+                </button>
+
+                <button id="matrix-discovery" class="hud-btn rounded-xl p-2.5 text-left cursor-pointer border-amber-300/50">
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono-tech text-xs font-bold tracking-wider text-amber-200">04 // DISCOVERY</span>
+                        <span id="badge-discovery" class="text-[9px] font-mono-tech px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300">✦ FLARE</span>
+                    </div>
+                    <p id="discovery-lore-text" class="text-[10px] text-slate-300 mt-0.5 leading-snug">Unleashes golden exploration flare & unlocks personal lore.</p>
+                </button>
+            </aside>
+        </div>
+
+        <!-- BOTTOM BAR: Quick Action Quest Deck + Center Pulse Trigger Hint -->
+        <footer class="flex flex-col md:flex-row items-stretch md:items-end justify-between gap-2.5">
+            <!-- 3 Quick Action RPG Directives -->
+            <div class="pointer-events-auto hud-panel rounded-2xl p-2.5 sm:p-3 flex-1 max-w-3xl">
+                <div class="flex items-center justify-between mb-2 px-1">
+                    <span class="text-[10px] font-mono-tech uppercase tracking-[0.18em] text-amber-300">
+                        QUICK ACTION DIRECTIVES // CLICK TO EXECUTE
+                    </span>
+                    <span class="text-[10px] font-mono-tech text-slate-400 hidden sm:inline">
+                        CLICK 3D CORE OR SPACEBAR: DISCOVERY PULSE
+                    </span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <button data-quest="decrypt" class="quest-btn hud-btn rounded-xl p-2.5 text-left cursor-pointer">
+                        <div class="flex items-center justify-between text-[11px] font-mono-tech font-bold text-cyan-300">
+                            <span>◈ DECRYPT TANGLED PATH</span>
+                            <span class="text-amber-300">+180 XP</span>
+                        </div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">Boosts Focus & Entropy • Weaves neural links</div>
+                    </button>
+
+                    <button data-quest="fortify" class="quest-btn hud-btn rounded-xl p-2.5 text-left cursor-pointer">
+                        <div class="flex items-center justify-between text-[11px] font-mono-tech font-bold text-emerald-300">
+                            <span>⬡ FORTIFY CRYPTO-SHIELD</span>
+                            <span class="text-amber-300">+200 XP</span>
+                        </div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">Boosts Sovereignty • Hardens hex dome</div>
+                    </button>
+
+                    <button data-quest="ignite" class="quest-btn hud-btn rounded-xl p-2.5 text-left cursor-pointer">
+                        <div class="flex items-center justify-between text-[11px] font-mono-tech font-bold text-amber-300">
+                            <span>✦ IGNITE NEURO-FLOW</span>
+                            <span class="text-amber-300">+220 XP</span>
+                        </div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">Boosts Resonance & Combo • Detonates flare</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Direct Detonate Pulse Button -->
+            <div class="pointer-events-auto flex items-center gap-2 self-end">
+                <button id="btn-detonate-pulse" class="hud-btn active-gold rounded-2xl px-4 py-3.5 text-xs font-mono-tech font-bold tracking-wider flex items-center gap-2 cursor-pointer shadow-[0_0_24px_rgba(245,200,76,0.35)]">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-300 animate-ping"></span>
+                    <span>DETONATE PULSE</span>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- VITE // LOCALHOST:5173 Drop-In Code Modal -->
+    <div id="vite-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="hud-panel rounded-2xl max-w-2xl w-full p-5 sm:p-6 border-cyan-400/50">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <span class="text-[10px] font-mono-tech uppercase tracking-[0.2em] text-cyan-300">VITE DEV SERVER // HTTP://LOCALHOST:5173</span>
+                    <h2 class="font-astral text-lg font-bold gold-gradient-text">Drop-In Vite + Three.js Starter</h2>
+                </div>
+                <button id="btn-close-vite" class="hud-btn rounded-lg px-2.5 py-1 text-xs font-mono-tech text-slate-300 cursor-pointer">✕</button>
+            </div>
+            <p class="text-xs text-slate-300 mb-3">
+                Run <code class="text-amber-300 font-mono-tech">npm create vite@latest auto-sui -- --template vanilla && cd auto-sui && npm i three && npm run dev</code> and paste this into <code class="text-cyan-300 font-mono-tech">src/main.js</code>:
+            </p>
+            <textarea id="vite-snippet-box" readonly rows="11"
+                class="w-full bg-[#04060b] border border-cyan-400/30 rounded-xl p-3 font-mono-tech text-[11px] text-cyan-100 leading-relaxed outline-none resize-none">import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+
+// AUTO.SUI // LIFE-RPG AI PROFILE OS — Vite localhost:5173 Entry
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x05070d);
+const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 2.2, 8.5);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.style.margin = '0';
+document.body.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+// Sovereign Crystalline Core + Gyroscopic Rings
+const core = new THREE.Mesh(
+  new THREE.IcosahedronGeometry(1.15, 1),
+  new THREE.MeshStandardMaterial({ color: 0xf5c84c, emissive: 0xd97706, emissiveIntensity: 0.6, flatShading: true })
+);
+scene.add(core, new THREE.PointLight(0xf5c84c, 3, 25), new THREE.AmbientLight(0x38bdf8, 0.8));
+
+renderer.setAnimationLoop(() => {
+  core.rotation.y += 0.01;
+  controls.update();
+  renderer.render(scene, camera);
+});</textarea>
+            <div class="mt-3.5 flex items-center justify-between">
+                <span id="vite-copy-status" class="text-xs font-mono-tech text-emerald-300 opacity-0 transition-opacity">✓ Copied Vite main.js snippet!</span>
+                <button id="btn-copy-vite" class="hud-btn active-cyan rounded-xl px-4 py-2 text-xs font-mono-tech font-semibold cursor-pointer">
+                    📋 Copy Vite Snippet
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. WEB AUDIO SYNTHESIZER (Zero external audio dependencies)
+         * ============================================================================
+         */
+        class SovereignAudio {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+            }
+
+            ensure() {
+                if (!this.enabled) return false;
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+                return true;
+            }
+
+            playClick(freq = 680) {
+                if (!this.ensure()) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now);
+                osc.frequency.exponentialRampToValueAtTime(freq * 1.45, now + 0.07);
+                gain.gain.setValueAtTime(0.06, now);
+                gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.08);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.09);
+            }
+
+            playDiscoveryPulse() {
+                if (!this.ensure()) return;
+                const now = this.ctx.currentTime;
+                // Sub-bass drop
+                const sub = this.ctx.createOscillator();
+                const subGain = this.ctx.createGain();
+                sub.type = 'sine';
+                sub.frequency.setValueAtTime(145, now);
+                sub.frequency.exponentialRampToValueAtTime(38, now + 0.55);
+                subGain.gain.setValueAtTime(0.22, now);
+                subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+                sub.connect(subGain);
+                subGain.connect(this.ctx.destination);
+                sub.start(now);
+                sub.stop(now + 0.62);
+
+                // Astral shimmer chord
+                [523.25, 783.99, 1046.5].forEach((f, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const g = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(f, now + idx * 0.03);
+                    g.gain.setValueAtTime(0.045, now + idx * 0.03);
+                    g.gain.exponentialRampToValueAtTime(0.0008, now + 0.5);
+                    osc.connect(g);
+                    g.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.03);
+                    osc.stop(now + 0.52);
+                });
+            }
+
+            playLevelUp() {
+                if (!this.ensure()) return;
+                const now = this.ctx.currentTime;
+                const notes = [440, 554.37, 659.25, 880, 1108.73, 1318.51];
+                notes.forEach((f, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const g = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(f, now + i * 0.065);
+                    g.gain.setValueAtTime(0.08, now + i * 0.065);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.065 + 0.45);
+                    osc.connect(g);
+                    g.connect(this.ctx.destination);
+                    osc.start(now + i * 0.065);
+                    osc.stop(now + i * 0.065 + 0.48);
+                });
+            }
+        }
+
+        const sfx = new SovereignAudio();
+
+        /**
+         * ============================================================================
+         * 2. APPLICATION STATE & RPG ENGINE
+         * ============================================================================
+         */
+        const LORE_INSIGHTS = [
+            'LORE 01: Tight architecture channels raw entropy into sovereign clarity.',
+            'LORE 02: Every tangled filament encodes an individual path of mastery.',
+            'LORE 03: Security is not a cage—it is the launchpad for fearless discovery.',
+            'LORE 04: The Tangled Sovereign thrives where structure meets intuition.',
+            'LORE 05: Resonance peaks when daily micro-quests align with personal truth.'
+        ];
+
+        const state = {
+            level: 7,
+            xp: 640,
+            xpNext: 1000,
+            combo: 1.0,
+            comboDecayTimer: 0,
+            overdrive: false,
+            overdriveTimer: 0,
+            stats: {
+                sovereignty: 88,
+                focus: 92,
+                resonance: 84,
+                entropy: 37
+            },
+            matrix: {
+                tight: true,
+                secure: true,
+                tangled: true,
+                discoveryCount: 0
+            },
+            cameraShake: 0,
+            mouseNorm: new THREE.Vector2(0, 0),
+            parallaxCurrent: new THREE.Vector2(0, 0)
+        };
+
+        function logTelemetry(msg) {
+            const ticker = document.getElementById('telemetry-ticker');
+            const line = document.createElement('div');
+            line.textContent = `> ${msg}`;
+            ticker.prepend(line);
+            while (ticker.children.length > 18) {
+                ticker.removeChild(ticker.lastChild);
+            }
+        }
+
+        function bumpCombo(amount = 0.4) {
+            state.combo = Math.min(5.0, +(state.combo + amount).toFixed(1));
+            state.comboDecayTimer = 4.5;
+            updateHud();
+        }
+
+        function awardXp(baseXp, reasonLabel = null) {
+            const gained = Math.round(baseXp * state.combo * (state.overdrive ? 1.5 : 1.0));
+            state.xp += gained;
+            bumpCombo(0.3);
+
+            if (reasonLabel) {
+                logTelemetry(`[+${gained} XP | x${state.combo.toFixed(1)}] ${reasonLabel}`);
+            }
+
+            while (state.xp >= state.xpNext) {
+                state.xp -= state.xpNext;
+                state.level++;
+                state.xpNext = Math.round(state.xpNext * 1.25);
+                triggerLevelUpCelebration();
+            }
+            updateHud();
+        }
+
+        function triggerLevelUpCelebration() {
+            sfx.playLevelUp();
+            state.cameraShake = 0.45;
+            spawnParticleBurst(new THREE.Vector3(0, 0, 0), 0xf5c84c, 90);
+            detonateShockwave(0xf5c84c, 1.4);
+
+            const flash = document.getElementById('levelup-flash');
+            flash.style.opacity = '1';
+            setTimeout(() => { flash.style.opacity = '0'; }, 350);
+
+            const banner = document.getElementById('levelup-banner');
+            document.getElementById('levelup-banner-text').textContent = `LEVEL UP // SOVEREIGN LVL ${String(state.level).padStart(2, '0')}`;
+            banner.style.opacity = '1';
+            banner.style.transform = 'translate(-50%, 0)';
+            setTimeout(() => {
+                banner.style.opacity = '0';
+                banner.style.transform = 'translate(-50%, -12px)';
+            }, 2400);
+
+            logTelemetry(`[ASCENSION] Reached Sovereign Level ${state.level}!`);
+        }
+
+        function updateHud() {
+            document.getElementById('hud-level-tag').textContent = `LVL ${String(state.level).padStart(2, '0')}`;
+            document.getElementById('hud-xp-text').textContent = `${state.xp.toLocaleString()} / ${state.xpNext.toLocaleString()}`;
+            const pct = Math.min(100, (state.xp / state.xpNext) * 100);
+            document.getElementById('hud-xp-fill').style.width = `${pct}%`;
+
+            const comboBadge = document.getElementById('hud-combo-badge');
+            comboBadge.textContent = `COMBO x${state.combo.toFixed(1)}`;
+            comboBadge.className = state.combo >= 3.0
+                ? 'px-2 py-0.5 rounded bg-amber-400/25 border border-amber-300 text-amber-200 font-bold'
+                : 'px-2 py-0.5 rounded bg-cyan-400/15 border border-cyan-300/40 text-cyan-300 font-bold';
+
+            document.getElementById('stat-sovereignty').textContent = state.stats.sovereignty;
+            document.getElementById('stat-focus').textContent = state.stats.focus;
+            document.getElementById('stat-resonance').textContent = state.stats.resonance;
+            document.getElementById('stat-entropy').textContent = state.stats.entropy;
+        }
+
+        /**
+         * ============================================================================
+         * 3. THREE.JS 3D KINETIC SOVEREIGN CORE SCENE
+         * ============================================================================
+         */
+        let scene, camera, renderer, controls, sovereignRig;
+        let coreMesh, coreShaderMat, coreInnerWire, shieldDomeMesh;
+        let gyroRings = [];
+        let ringTetherLines = [];
+        let discoveryShards = [];
+        let tangledLinesMesh;
+        let shockwaves = [];
+        let burstPoints, burstData = [];
+        let starfieldPoints;
+        let raycaster, pointerVec;
+
+        function initThreeScene() {
+            const container = document.getElementById('three-canvas-wrap');
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x05070d);
+            scene.fog = new THREE.FogExp2(0x05070d, 0.022);
+
+            camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 160);
+            camera.position.set(0, 2.3, 9.6);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.15;
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.055;
+            controls.minDistance = 4.2;
+            controls.maxDistance = 20;
+            controls.enablePan = false;
+
+            // Lighting
+            scene.add(new THREE.AmbientLight(0x1e293b, 1.5));
+            const coreLight = new THREE.PointLight(0xf5c84c, 3.4, 28);
+            scene.add(coreLight);
+
+            const cyanRim = new THREE.DirectionalLight(0x38bdf8, 1.6);
+            cyanRim.position.set(-8, 6, -6);
+            scene.add(cyanRim);
+
+            const goldKey = new THREE.DirectionalLight(0xfef08a, 1.5);
+            goldKey.position.set(8, 9, 7);
+            scene.add(goldKey);
+
+            sovereignRig = new THREE.Group();
+            scene.add(sovereignRig);
+
+            buildSovereignCore();
+            buildHexShieldDome();
+            buildGyroscopicRings();
+            buildDiscoveryShards();
+            buildTangledFilaments();
+            buildParticleSystems();
+
+            raycaster = new THREE.Raycaster();
+            pointerVec = new THREE.Vector2();
+
+            setupPointerAndKeyboard(container);
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        // 3A. Inner Faceted Crystalline Icosahedron with Custom GLSL Pulsing Veins
+        function buildSovereignCore() {
+            const geo = new THREE.IcosahedronGeometry(1.18, 1);
+            coreShaderMat = new THREE.ShaderMaterial({
+                uniforms: {
+                    uTime: { value: 0 },
+                    uPulse: { value: 0 },
+                    uColorGold: { value: new THREE.Color(0xf5c84c) },
+                    uColorCyan: { value: new THREE.Color(0x38bdf8) },
+                    uColorHot: { value: new THREE.Color(0xfffbeb) }
+                },
+                vertexShader: `
+                    uniform float uTime;
+                    uniform float uPulse;
+                    varying vec3 vNormal;
+                    varying vec3 vViewPos;
+                    varying vec3 vLocalPos;
+                    void main() {
+                        vLocalPos = position;
+                        vNormal = normalize(normalMatrix * normal);
+                        float breathe = sin(uTime * 2.6 + position.y * 3.5) * 0.045;
+                        vec3 displaced = position + normal * (breathe + uPulse * 0.16);
+                        vec4 mvPos = modelViewMatrix * vec4(displaced, 1.0);
+                        vViewPos = -mvPos.xyz;
+                        gl_Position = projectionMatrix * mvPos;
+                    }
+                `,
+                fragmentShader: `
+                    uniform float uTime;
+                    uniform float uPulse;
+                    uniform vec3 uColorGold;
+                    uniform vec3 uColorCyan;
+                    uniform vec3 uColorHot;
+                    varying vec3 vNormal;
+                    varying vec3 vViewPos;
+                    varying vec3 vLocalPos;
+                    void main() {
+                        vec3 n = normalize(vNormal);
+                        vec3 v = normalize(vViewPos);
+                        float fresnel = pow(1.0 - max(dot(n, v), 0.0), 2.1);
+                        float vein = smoothstep(0.82, 0.98, abs(sin(vLocalPos.x * 6.0 + uTime * 2.2) * cos(vLocalPos.y * 6.0 - uTime * 1.8)));
+                        vec3 base = mix(uColorGold * 0.72, uColorCyan, vein * 0.85);
+                        vec3 col = mix(base, uColorHot, fresnel * 0.85 + uPulse * 0.45);
+                        gl_FragColor = vec4(col * (1.15 + uPulse * 0.65), 1.0);
+                    }
+                `
+            });
+
+            coreMesh = new THREE.Mesh(geo, coreShaderMat);
+            sovereignRig.add(coreMesh);
+
+            coreInnerWire = new THREE.Mesh(
+                geo.clone(),
+                new THREE.MeshBasicMaterial({ color: 0xfffbeb, wireframe: true, transparent: true, opacity: 0.32 })
+            );
+            coreInnerWire.scale.setScalar(1.09);
+            sovereignRig.add(coreInnerWire);
+        }
+
+        // 3B. SECURE Mode: Geodesic Hexagonal Energy Shield Dome
+        function buildHexShieldDome() {
+            const shieldGeo = new THREE.IcosahedronGeometry(1.75, 2);
+            const shieldMat = new THREE.MeshBasicMaterial({
+                color: 0x10b981,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.24
+            });
+            shieldDomeMesh = new THREE.Mesh(shieldGeo, shieldMat);
+            sovereignRig.add(shieldDomeMesh);
+        }
+
+        // 3C. Three Counter-Rotating Gyroscopic Astrolabe Rings ('TIGHT', 'SECURE', 'TANGLED')
+        function buildGyroscopicRings() {
+            const configs = [
+                { name: 'TIGHT', radius: 2.35, tube: 0.026, color: 0xf5c84c, tiltX: 0.48, tiltZ: 0.22, speed: 0.55 },
+                { name: 'SECURE', radius: 2.95, tube: 0.024, color: 0x10b981, tiltX: -0.52, tiltZ: 0.42, speed: -0.42 },
+                { name: 'TANGLED', radius: 3.55, tube: 0.022, color: 0x38bdf8, tiltX: 0.26, tiltZ: -0.54, speed: 0.34 }
+            ];
+
+            configs.forEach((cfg) => {
+                const pivot = new THREE.Group();
+                pivot.rotation.set(cfg.tiltX, 0, cfg.tiltZ);
+
+                const mat = new THREE.MeshStandardMaterial({
+                    color: cfg.color,
+                    emissive: cfg.color,
+                    emissiveIntensity: 0.55,
+                    metalness: 0.8,
+                    roughness: 0.2
+                });
+
+                const torus = new THREE.Mesh(new THREE.TorusGeometry(cfg.radius, cfg.tube, 12, 96), mat);
+                pivot.add(torus);
+
+                // Glowing Rune Nodes on each Ring
+                const runeNodes = [];
+                const runeGeo = new THREE.OctahedronGeometry(0.11, 0);
+                const runeMat = new THREE.MeshBasicMaterial({ color: 0xfffbeb });
+                for (let i = 0; i < 4; i++) {
+                    const a = (i / 4) * Math.PI * 2;
+                    const node = new THREE.Mesh(runeGeo, runeMat);
+                    node.position.set(Math.cos(a) * cfg.radius, Math.sin(a) * cfg.radius, 0);
+                    pivot.add(node);
+                    runeNodes.push(node);
+                }
+
+                sovereignRig.add(pivot);
+                gyroRings.push({
+                    cfg,
+                    pivot,
+                    runeNodes,
+                    baseTiltX: cfg.tiltX,
+                    baseTiltZ: cfg.tiltZ
+                });
+            });
+
+            // Laser Tether Lines connecting Ring Rune Nodes across rings
+            const tetherGeo = new THREE.BufferGeometry();
+            tetherGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(24 * 3), 3));
+            const tetherMat = new THREE.LineBasicMaterial({
+                color: 0xf5c84c,
+                transparent: true,
+                opacity: 0.32
+            });
+            ringTetherLines = new THREE.LineSegments(tetherGeo, tetherMat);
+            sovereignRig.add(ringTetherLines);
+        }
+
+        // 3D. Orbiting 'Discovery Shards' (Interactive Octahedrons)
+        function buildDiscoveryShards() {
+            const shardCount = 8;
+            const shardGeo = new THREE.OctahedronGeometry(0.24, 0);
+
+            for (let i = 0; i < shardCount; i++) {
+                const isGold = i % 2 === 0;
+                const mat = new THREE.MeshStandardMaterial({
+                    color: isGold ? 0xf5c84c : 0x38bdf8,
+                    emissive: isGold ? 0xd97706 : 0x0284c7,
+                    emissiveIntensity: 0.7,
+                    metalness: 0.75,
+                    roughness: 0.2
+                });
+
+                const mesh = new THREE.Mesh(shardGeo, mat);
+                const angle = (i / shardCount) * Math.PI * 2;
+                const radius = 4.2 + (i % 3) * 0.55;
+                const inc = ((i % 2 === 0 ? 1 : -1) * 0.38);
+
+                mesh.userData = {
+                    index: i,
+                    angle,
+                    radius,
+                    inc,
+                    baseSpeed: (i % 2 === 0 ? 1 : -1) * (0.45 + (i % 3) * 0.14),
+                    flare: 0
+                };
+
+                sovereignRig.add(mesh);
+                discoveryShards.push(mesh);
+            }
+        }
+
+        // 3E. TANGLED Mode: Live Neural Spline Filaments between Orbiting Shards
+        function buildTangledFilaments() {
+            const maxSegments = 28; // 8 shards fully connected = 28 pairs
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(maxSegments * 2 * 3), 3));
+            const mat = new THREE.LineBasicMaterial({
+                color: 0x38bdf8,
+                transparent: true,
+                opacity: 0.42
+            });
+            tangledLinesMesh = new THREE.LineSegments(geo, mat);
+            sovereignRig.add(tangledLinesMesh);
+        }
+
+        // 3F. Starfield & Dynamic Spark Burst Particles
+        function buildParticleSystems() {
+            const starCount = 1200;
+            const starGeo = new THREE.BufferGeometry();
+            const starPos = new Float32Array(starCount * 3);
+            for (let i = 0; i < starCount; i++) {
+                const r = 12 + Math.random() * 45;
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos(2 * Math.random() - 1);
+                starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+                starPos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+                starPos[i * 3 + 2] = r * Math.cos(phi);
+            }
+            starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+            starfieldPoints = new THREE.Points(
+                starGeo,
+                new THREE.PointsMaterial({ color: 0xfde68a, size: 0.12, transparent: true, opacity: 0.65 })
+            );
+            scene.add(starfieldPoints);
+
+            // Burst Pool
+            const maxBursts = 360;
+            const bGeo = new THREE.BufferGeometry();
+            const bPos = new Float32Array(maxBursts * 3);
+            const bCol = new Float32Array(maxBursts * 3);
+            for (let i = 0; i < maxBursts; i++) {
+                bPos[i * 3 + 1] = -999;
+                burstData.push({
+                    active: false,
+                    pos: new THREE.Vector3(0, -999, 0),
+                    vel: new THREE.Vector3(),
+                    life: 0,
+                    maxLife: 1
+                });
+            }
+            bGeo.setAttribute('position', new THREE.BufferAttribute(bPos, 3));
+            bGeo.setAttribute('color', new THREE.BufferAttribute(bCol, 3));
+            burstPoints = new THREE.Points(
+                bGeo,
+                new THREE.PointsMaterial({
+                    size: 0.14,
+                    vertexColors: true,
+                    transparent: true,
+                    opacity: 0.95,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                })
+            );
+            sovereignRig.add(burstPoints);
+        }
+
+        function spawnParticleBurst(origin, hexColor = 0xf5c84c, count = 28) {
+            const c = new THREE.Color(hexColor);
+            const colAttr = burstPoints.geometry.attributes.color;
+            let spawned = 0;
+            for (let i = 0; i < burstData.length && spawned < count; i++) {
+                const p = burstData[i];
+                if (!p.active) {
+                    p.active = true;
+                    p.pos.copy(origin);
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = Math.acos(2 * Math.random() - 1);
+                    const spd = 2.2 + Math.random() * 4.5;
+                    p.vel.set(
+                        Math.sin(phi) * Math.cos(theta) * spd,
+                        Math.sin(phi) * Math.sin(theta) * spd,
+                        Math.cos(phi) * spd
+                    );
+                    p.life = 0;
+                    p.maxLife = 0.5 + Math.random() * 0.55;
+                    colAttr.setXYZ(i, c.r, c.g, c.b);
+                    spawned++;
+                }
+            }
+            colAttr.needsUpdate = true;
+        }
+
+        function detonateShockwave(hexColor = 0xf5c84c, startRadius = 1.2) {
+            const mesh = new THREE.Mesh(
+                new THREE.SphereGeometry(1, 32, 24),
+                new THREE.MeshBasicMaterial({
+                    color: hexColor,
+                    wireframe: true,
+                    transparent: true,
+                    opacity: 0.75,
+                    blending: THREE.AdditiveBlending
+                })
+            );
+            mesh.scale.setScalar(startRadius);
+            sovereignRig.add(mesh);
+            shockwaves.push({ mesh, radius: startRadius, maxRadius: 9.5, speed: 9.5 });
+        }
+
+        function triggerDiscoveryPulse(customOrigin = null, hexColor = 0xf5c84c) {
+            sfx.playDiscoveryPulse();
+            coreShaderMat.uniforms.uPulse.value = 1.0;
+            state.cameraShake = 0.28;
+
+            const origin = customOrigin || new THREE.Vector3(0, 0, 0);
+            detonateShockwave(hexColor, 1.25);
+            spawnParticleBurst(origin, hexColor, 42);
+
+            discoveryShards.forEach((shard) => {
+                shard.userData.flare = 1.0;
+            });
+
+            awardXp(95, 'Detonated Discovery Pulse');
+        }
+
+        /**
+         * ============================================================================
+         * 4. POINTER, KEYBOARD & HUD INTERACTIONS
+         * ============================================================================
+         */
+        function setupPointerAndKeyboard(container) {
+            let downPos = { x: 0, y: 0 };
+
+            container.addEventListener('pointerdown', (e) => {
+                downPos = { x: e.clientX, y: e.clientY };
+            });
+
+            container.addEventListener('pointermove', (e) => {
+                const rect = renderer.domElement.getBoundingClientRect();
+                pointerVec.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                pointerVec.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                state.mouseNorm.copy(pointerVec);
+
+                raycaster.setFromCamera(pointerVec, camera);
+                const hits = raycaster.intersectObjects([coreMesh, ...discoveryShards], false);
+                container.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
+            });
+
+            container.addEventListener('pointerup', (e) => {
+                if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
+
+                const rect = renderer.domElement.getBoundingClientRect();
+                pointerVec.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                pointerVec.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+                raycaster.setFromCamera(pointerVec, camera);
+                const shardHits = raycaster.intersectObjects(discoveryShards, false);
+
+                if (shardHits.length > 0) {
+                    const shard = shardHits[0].object;
+                    shard.userData.flare = 1.3;
+                    sfx.playClick(880);
+                    spawnParticleBurst(shard.position, 0x38bdf8, 32);
+                    state.stats.entropy = Math.min(99, state.stats.entropy + 2);
+                    awardXp(130, `Boosted Discovery Shard #0${shard.userData.index + 1}`);
+                } else {
+                    triggerDiscoveryPulse(new THREE.Vector3(0, 0, 0), 0xf5c84c);
+                }
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    triggerDiscoveryPulse();
+                }
+            });
+
+            // Matrix Node Toggles
+            document.getElementById('matrix-tight').addEventListener('click', (e) => {
+                state.matrix.tight = !state.matrix.tight;
+                e.currentTarget.classList.toggle('active-gold', state.matrix.tight);
+                document.getElementById('badge-tight').textContent = state.matrix.tight ? 'LOCKED' : 'FREE';
+                sfx.playClick(740);
+                logTelemetry(`[MATRIX] TIGHT ring alignment ${state.matrix.tight ? 'ENGAGED' : 'RELEASED'}.`);
+            });
+
+            document.getElementById('matrix-secure').addEventListener('click', (e) => {
+                state.matrix.secure = !state.matrix.secure;
+                e.currentTarget.classList.toggle('active-emerald', state.matrix.secure);
+                document.getElementById('badge-secure').textContent = state.matrix.secure ? 'SHIELD ON' : 'OFFLINE';
+                shieldDomeMesh.visible = state.matrix.secure;
+                sfx.playClick(620);
+                logTelemetry(`[MATRIX] SECURE hex dome ${state.matrix.secure ? 'RAISED' : 'LOWERED'}.`);
+            });
+
+            document.getElementById('matrix-tangled').addEventListener('click', (e) => {
+                state.matrix.tangled = !state.matrix.tangled;
+                e.currentTarget.classList.toggle('active-cyan', state.matrix.tangled);
+                document.getElementById('badge-tangled').textContent = state.matrix.tangled ? 'WEAVING' : 'SEVERED';
+                tangledLinesMesh.visible = state.matrix.tangled;
+                sfx.playClick(810);
+                logTelemetry(`[MATRIX] TANGLED shard filaments ${state.matrix.tangled ? 'CONNECTED' : 'SEVERED'}.`);
+            });
+
+            document.getElementById('matrix-discovery').addEventListener('click', () => {
+                const lore = LORE_INSIGHTS[state.matrix.discoveryCount % LORE_INSIGHTS.length];
+                state.matrix.discoveryCount++;
+                document.getElementById('discovery-lore-text').textContent = lore;
+                triggerDiscoveryPulse(new THREE.Vector3(0, 0, 0), 0xf5c84c);
+                logTelemetry(`[DISCOVERY] Unlocked ${lore}`);
+            });
+
+            // Overdrive Sync Button
+            document.getElementById('btn-overdrive').addEventListener('click', () => {
+                state.overdrive = true;
+                state.overdriveTimer = 5.0;
+                bumpCombo(1.2);
+                triggerDiscoveryPulse(new THREE.Vector3(0, 0, 0), 0x38bdf8);
+                logTelemetry('[OVERDRIVE] 5.0s High-Velocity Neural Sync engaged!');
+            });
+
+            // Quick Action Quests
+            document.querySelectorAll('.quest-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const q = btn.dataset.quest;
+                    sfx.playClick(780);
+                    if (q === 'decrypt') {
+                        state.stats.focus = Math.min(99, state.stats.focus + 1);
+                        state.stats.entropy = Math.min(99, state.stats.entropy + 2);
+                        state.matrix.tangled = true;
+                        tangledLinesMesh.visible = true;
+                        document.getElementById('matrix-tangled').classList.add('active-cyan');
+                        detonateShockwave(0x38bdf8, 1.3);
+                        awardXp(180, 'Decrypted Tangled Path (+Focus/+Entropy)');
+                    } else if (q === 'fortify') {
+                        state.stats.sovereignty = Math.min(99, state.stats.sovereignty + 2);
+                        state.matrix.secure = true;
+                        shieldDomeMesh.visible = true;
+                        shieldDomeMesh.material.opacity = 0.55;
+                        document.getElementById('matrix-secure').classList.add('active-emerald');
+                        detonateShockwave(0x10b981, 1.3);
+                        awardXp(200, 'Fortified Crypto-Shield (+Sovereignty)');
+                    } else if (q === 'ignite') {
+                        state.stats.resonance = Math.min(99, state.stats.resonance + 2);
+                        state.overdrive = true;
+                        state.overdriveTimer = 4.0;
+                        triggerDiscoveryPulse(new THREE.Vector3(0, 0, 0), 0xf5c84c);
+                        awardXp(220, 'Ignited Neuro-Flow (+Resonance)');
+                    }
+                });
+            });
+
+            // Detonate Pulse CTA
+            document.getElementById('btn-detonate-pulse').addEventListener('click', () => {
+                triggerDiscoveryPulse();
+            });
+
+            // Audio Toggles
+            const toggleAudio = () => {
+                sfx.enabled = !sfx.enabled;
+                const icon = sfx.enabled ? '🔊' : '🔇';
+                document.getElementById('btn-audio-desktop').textContent = icon;
+                document.getElementById('btn-audio-mobile').textContent = icon;
+            };
+            document.getElementById('btn-audio-desktop').addEventListener('click', toggleAudio);
+            document.getElementById('btn-audio-mobile').addEventListener('click', toggleAudio);
+
+            // Vite Localhost:5173 Modal
+            const viteModal = document.getElementById('vite-modal');
+            const openVite = () => {
+                sfx.playClick(820);
+                viteModal.classList.remove('hidden');
+                viteModal.classList.add('flex');
+            };
+            document.getElementById('btn-vite-modal').addEventListener('click', openVite);
+            document.getElementById('btn-vite-mobile').addEventListener('click', openVite);
+            document.getElementById('btn-close-vite').addEventListener('click', () => {
+                viteModal.classList.add('hidden');
+                viteModal.classList.remove('flex');
+            });
+            document.getElementById('btn-copy-vite').addEventListener('click', () => {
+                const box = document.getElementById('vite-snippet-box');
+                box.select();
+                document.execCommand('copy');
+                const status = document.getElementById('vite-copy-status');
+                status.style.opacity = '1';
+                setTimeout(() => { status.style.opacity = '0'; }, 2200);
+            });
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        /**
+         * ============================================================================
+         * 5. MAIN 60FPS ANIMATION LOOP
+         * ============================================================================
+         */
+        const clock = new THREE.Clock();
+        const tmpVecA = new THREE.Vector3();
+        const tmpVecB = new THREE.Vector3();
+        let fpsFrames = 0, fpsLast = performance.now();
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const dt = Math.min(clock.getDelta(), 0.05);
+            const elapsed = clock.getElapsedTime();
+
+            // FPS Counter
+            fpsFrames++;
+            const now = performance.now();
+            if (now - fpsLast >= 500) {
+                document.getElementById('hud-fps').textContent = `${Math.round((fpsFrames * 1000) / (now - fpsLast))} FPS`;
+                fpsFrames = 0;
+                fpsLast = now;
+            }
+
+            // Combo Decay & Overdrive Timer
+            if (state.combo > 1.0) {
+                state.comboDecayTimer -= dt;
+                if (state.comboDecayTimer <= 0) {
+                    state.combo = Math.max(1.0, +(state.combo - 0.1).toFixed(1));
+                    state.comboDecayTimer = 1.2;
+                    updateHud();
+                }
+            }
+            if (state.overdrive) {
+                state.overdriveTimer -= dt;
+                if (state.overdriveTimer <= 0) state.overdrive = false;
+            }
+
+            const speedMult = state.overdrive ? 2.6 : 1.0;
+
+            // Core Shader & Rotation
+            coreShaderMat.uniforms.uTime.value = elapsed;
+            if (coreShaderMat.uniforms.uPulse.value > 0.001) {
+                coreShaderMat.uniforms.uPulse.value *= 0.92;
+            }
+            coreMesh.rotation.y += dt * 0.55 * speedMult;
+            coreMesh.rotation.x += dt * 0.25 * speedMult;
+            coreInnerWire.rotation.copy(coreMesh.rotation);
+
+            // SECURE Hex Dome Pulse
+            if (shieldDomeMesh && state.matrix.secure) {
+                shieldDomeMesh.rotation.y -= dt * 0.22 * speedMult;
+                shieldDomeMesh.material.opacity += (0.24 - shieldDomeMesh.material.opacity) * 0.08;
+            }
+
+            // Gyroscopic Astrolabe Rings ('TIGHT' locks alignment vs free precession)
+            gyroRings.forEach((gr, idx) => {
+                gr.pivot.rotation.z += dt * gr.cfg.speed * speedMult;
+                if (state.matrix.tight) {
+                    gr.pivot.rotation.x += (gr.baseTiltX - gr.pivot.rotation.x) * 0.1;
+                    gr.pivot.rotation.y += (0 - gr.pivot.rotation.y) * 0.1;
+                } else {
+                    gr.pivot.rotation.x = gr.baseTiltX + Math.sin(elapsed * 0.9 + idx) * 0.35;
+                    gr.pivot.rotation.y += dt * 0.3 * (idx % 2 === 0 ? 1 : -1);
+                }
+            });
+
+            // Update Laser Tethers between Ring Rune Nodes
+            const tetherAttr = ringTetherLines.geometry.attributes.position;
+            let tPtr = 0;
+            for (let r = 0; r < gyroRings.length - 1; r++) {
+                const ringA = gyroRings[r];
+                const ringB = gyroRings[r + 1];
+                for (let n = 0; n < 4; n++) {
+                    ringA.runeNodes[n].getWorldPosition(tmpVecA);
+                    ringB.runeNodes[(n + 1) % 4].getWorldPosition(tmpVecB);
+                    sovereignRig.worldToLocal(tmpVecA);
+                    sovereignRig.worldToLocal(tmpVecB);
+                    tetherAttr.setXYZ(tPtr++, tmpVecA.x, tmpVecA.y, tmpVecA.z);
+                    tetherAttr.setXYZ(tPtr++, tmpVecB.x, tmpVecB.y, tmpVecB.z);
+                }
+            }
+            tetherAttr.needsUpdate = true;
+
+            // Orbiting Discovery Shards
+            discoveryShards.forEach((shard) => {
+                const ud = shard.userData;
+                const flareBoost = 1 + ud.flare * 2.5;
+                ud.angle += dt * ud.baseSpeed * speedMult * flareBoost;
+                shard.position.set(
+                    Math.cos(ud.angle) * ud.radius,
+                    Math.sin(ud.angle * 2.0) * ud.inc * ud.radius,
+                    Math.sin(ud.angle) * ud.radius
+                );
+                shard.rotation.x += dt * 1.6;
+                shard.rotation.y += dt * 2.1;
+
+                const s = 1.0 + ud.flare * 0.65;
+                shard.scale.setScalar(s);
+                ud.flare *= 0.92;
+            });
+
+            // TANGLED Neural Spline Filaments between Shards
+            if (state.matrix.tangled) {
+                const filAttr = tangledLinesMesh.geometry.attributes.position;
+                let fPtr = 0;
+                for (let i = 0; i < discoveryShards.length; i++) {
+                    for (let j = i + 1; j < discoveryShards.length; j++) {
+                        const pA = discoveryShards[i].position;
+                        const pB = discoveryShards[j].position;
+                        filAttr.setXYZ(fPtr++, pA.x, pA.y, pA.z);
+                        filAttr.setXYZ(fPtr++, pB.x, pB.y, pB.z);
+                    }
+                }
+                filAttr.needsUpdate = true;
+            }
+
+            // Shockwaves Expansion
+            for (let i = shockwaves.length - 1; i >= 0; i--) {
+                const sw = shockwaves[i];
+                sw.radius += sw.speed * dt;
+                sw.mesh.scale.setScalar(sw.radius);
+                sw.mesh.material.opacity = Math.max(0, (1 - sw.radius / sw.maxRadius) * 0.72);
+                if (sw.radius >= sw.maxRadius) {
+                    sovereignRig.remove(sw.mesh);
+                    sw.mesh.geometry.dispose();
+                    sw.mesh.material.dispose();
+                    shockwaves.splice(i, 1);
+                }
+            }
+
+            // Particle Bursts Physics
+            const bAttr = burstPoints.geometry.attributes.position;
+            for (let i = 0; i < burstData.length; i++) {
+                const p = burstData[i];
+                if (p.active) {
+                    p.life += dt;
+                    if (p.life >= p.maxLife) {
+                        p.active = false;
+                        bAttr.setXYZ(i, 0, -999, 0);
+                    } else {
+                        p.pos.addScaledVector(p.vel, dt);
+                        p.vel.multiplyScalar(0.94);
+                        bAttr.setXYZ(i, p.pos.x, p.pos.y, p.pos.z);
+                    }
+                }
+            }
+            bAttr.needsUpdate = true;
+
+            // Smooth Hover Tilt & Camera Shake
+            state.parallaxCurrent.lerp(state.mouseNorm, 0.05);
+            sovereignRig.rotation.y = state.parallaxCurrent.x * 0.16;
+            sovereignRig.rotation.x = -state.parallaxCurrent.y * 0.12;
+
+            if (starfieldPoints) starfieldPoints.rotation.y -= dt * 0.015;
+
+            controls.update();
+
+            if (state.cameraShake > 0.002) {
+                camera.position.x += (Math.random() - 0.5) * state.cameraShake;
+                camera.position.y += (Math.random() - 0.5) * state.cameraShake;
+                state.cameraShake *= 0.88;
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        window.onload = function () {
+            initThreeScene();
+            updateHud();
+            animate();
+        };
+    </script>
+</body>
+</html>

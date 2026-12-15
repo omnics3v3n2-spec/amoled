@@ -14,7 +14,9 @@ data class CockpitUiState(
     val showHeatmap: Boolean = false,
     val colorMode: String = "tripitonal", // "duetertonal" or "tripitonal"
     val detailSurfaceId: String? = null,
-    val revoked: Boolean = false
+    val revoked: Boolean = false,
+    val activeAsset: String? = null,
+    val showCanvasDiagram: Boolean = false
 )
 
 class CockpitViewModel : ViewModel() {
@@ -47,6 +49,10 @@ class CockpitViewModel : ViewModel() {
         _uiState.update { it.copy(showHeatmap = !it.showHeatmap) }
     }
 
+    fun toggleCanvasDiagram() {
+        _uiState.update { it.copy(showCanvasDiagram = !it.showCanvasDiagram) }
+    }
+
     fun toggleColorMode() {
         _uiState.update {
             it.copy(colorMode = if (it.colorMode == "tripitonal") "duetertonal" else "tripitonal")
@@ -57,6 +63,10 @@ class CockpitViewModel : ViewModel() {
         _uiState.update { it.copy(detailSurfaceId = surfaceId) }
     }
 
+    fun openWebViewAsset(asset: String?) {
+        _uiState.update { it.copy(activeAsset = asset) }
+    }
+
     fun revokeAndRest() {
         _uiState.update {
             it.copy(
@@ -64,7 +74,8 @@ class CockpitViewModel : ViewModel() {
                 injectedApl = 0f,
                 ismpCursor = 0,
                 detailSurfaceId = null,
-                revoked = true
+                revoked = true,
+                activeAsset = null
             )
         }
     }

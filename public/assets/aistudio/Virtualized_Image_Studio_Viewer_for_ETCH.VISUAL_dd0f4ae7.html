@@ -1,0 +1,905 @@
+<!-- ... existing code ... -->
+  .flow-arrow {
+    color: var(--violet);
+    font: 11px var(--mono);
+    opacity: 0.75;
+    flex-shrink: 0;
+  }
+
+  /* Virtualized Image Studio Viewer Deck */
+  .studio-shell {
+    display: grid;
+    gap: 14px;
+    margin-top: 12px;
+  }
+
+  .studio-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .studio-dropzone {
+    border: 1px dashed rgba(101, 255, 228, 0.35);
+    border-radius: 12px;
+    padding: 9px 12px;
+    background: rgba(4, 11, 22, 0.72);
+    font: 10.5px var(--mono);
+    color: var(--dim);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    transition: border-color 0.16s ease, background 0.16s ease;
+  }
+
+  .studio-dropzone.dragover {
+    border-color: var(--cyan);
+    background: rgba(101, 255, 228, 0.12);
+    color: var(--ink);
+  }
+
+  .studio-main-grid {
+    display: grid;
+    gap: 14px;
+  }
+
+  .studio-viewport-wrap {
+    position: relative;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    background: #020409;
+    overflow: hidden;
+    min-height: 330px;
+    height: clamp(330px, 52vh, 520px);
+    touch-action: none;
+    user-select: none;
+  }
+
+  #studioCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+
+  #studioCanvas:active {
+    cursor: grabbing;
+  }
+
+  .studio-hud-top {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+    flex-wrap: wrap;
+  }
+
+  .studio-badge {
+    font: 10px var(--mono);
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(3, 7, 14, 0.84);
+    color: var(--cyan);
+  }
+
+  .studio-badge.gold {
+    color: var(--gold);
+    border-color: rgba(255, 228, 155, 0.45);
+  }
+
+  /* Virtualized Thumbnail & Asset Rail */
+  .vrail-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font: 10px var(--mono);
+    color: var(--dim);
+  }
+
+  .vrail-scroller {
+    position: relative;
+    height: 104px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(2, 5, 11, 0.9);
+    scrollbar-width: thin;
+  }
+
+  .vrail-spacer {
+    position: relative;
+    height: 100%;
+    min-width: 100%;
+  }
+
+  .vrail-item {
+    position: absolute;
+    top: 8px;
+    width: 132px;
+    height: 86px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: rgba(7, 14, 26, 0.92);
+    color: var(--ink);
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  .vrail-item:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .vrail-item.selected {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 1px var(--cyan), 0 8px 20px rgba(101, 255, 228, 0.18);
+    background: rgba(12, 26, 44, 0.96);
+  }
+
+  .vrail-thumb {
+    width: 100%;
+    height: 48px;
+    border-radius: 6px;
+    display: block;
+    background: #050912;
+  }
+
+  .vrail-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    font: 9.5px var(--mono);
+  }
+
+  .vrail-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .vrail-ratio {
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+
+  .studio-grade-grid {
+    display: grid;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  @media (min-width: 820px) {
+    .studio-main-grid {
+      grid-template-columns: 1.55fr 1fr;
+    }
+
+    .studio-grade-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  /* Depth Cards & Adaptive Quality Controls */
+<!-- ... existing code ... -->
+      <div class="actions">
+        <button type="button" class="btn pulse-btn" id="btnPulse">SPACE · ΔΔ PULSE &amp; CUTFIN</button>
+        <a class="btn primary" href="#studio">Image Studio</a>
+        <a class="btn" href="#layers">Layers &amp; Governor</a>
+        <a class="btn" href="#console">Event Log &amp; Shaders</a>
+      </div>
+
+      <div class="telemetry-strip">
+<!-- ... existing code ... -->
+    <div class="flow-track" id="flowTrack">
+      <span class="flow-step done">GAME.EVENT</span><span class="flow-arrow">→</span>
+      <span class="flow-step done">CHORAL.READ</span><span class="flow-arrow">→</span>
+      <span class="flow-step done">SAT.SEC</span><span class="flow-arrow">→</span>
+      <span class="flow-step done">GAME.DELTA</span><span class="flow-arrow">→</span>
+      <span class="flow-step done">ETCH</span><span class="flow-arrow">→</span>
+      <span class="flow-step active">VERIFY</span><span class="flow-arrow">→</span>
+      <span class="flow-step">CUTFIN</span><span class="flow-arrow">→</span>
+      <span class="flow-step">GAME.STATE</span><span class="flow-arrow">→</span>
+      <span class="flow-step">ACCUMULUM</span>
+    </div>
+  </section>
+
+  <!-- Virtualized Image Studio Viewer -->
+  <section id="studio" class="studio-shell" aria-label="Virtualized Image Studio Viewer">
+    <h2>Virtualized image studio viewer</h2>
+    <div class="glass panel" data-z="2">
+      <div class="eyebrow" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span>WINDOWED ASSET RAIL · BEFORE/AFTER SPLIT · ACRYLIC STACK GRADING</span>
+        <span id="studioVirtualStat" style="color:var(--ok);">RENDERED 0 / 0 VISIBLE</span>
+      </div>
+
+      <div class="studio-dropzone" id="studioDropzone">
+        <span>Drop PNG/JPG/WEBP plates here or pick local images to index into the virtualized studio rail.</span>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <label class="btn" for="studioFileInput" style="min-height:36px;padding:6px 12px;">LOAD IMAGES</label>
+          <input id="studioFileInput" type="file" accept="image/*" multiple style="display:none;">
+          <button type="button" class="btn" id="btnStudioResetView" style="min-height:36px;padding:6px 12px;">RESET PAN/ZOOM</button>
+          <button type="button" class="btn pulse-btn" id="btnStudioCommit" style="min-height:36px;padding:6px 12px;">COMMIT PLATE → CUTFIN</button>
+        </div>
+      </div>
+
+      <div class="studio-main-grid">
+        <div>
+          <div class="studio-viewport-wrap">
+            <canvas id="studioCanvas" aria-label="Virtualized studio canvas with split wipe and 2.5D acrylic projection"></canvas>
+            <div class="studio-hud-top">
+              <span class="studio-badge" id="studioActiveBadge">PLATE · Z0 ACRYLIC SUBSTRATE</span>
+              <span class="studio-badge gold" id="studioZoomBadge">ZOOM 1.00x · WIPE 50%</span>
+            </div>
+          </div>
+
+          <div class="studio-grade-grid">
+            <div>
+              <div class="control-head">
+                <label for="studioWipe">Split before/after wipe</label>
+                <output id="studioWipeOut">50%</output>
+              </div>
+              <input id="studioWipe" type="range" min="0" max="100" step="1" value="50">
+            </div>
+
+            <div>
+              <div class="control-head">
+                <label for="studioZoom">Viewport zoom</label>
+                <output id="studioZoomOut">1.00x</output>
+              </div>
+              <input id="studioZoom" type="range" min="0.5" max="3.5" step="0.05" value="1.0">
+            </div>
+
+            <div>
+              <div class="control-head">
+                <label for="studioExposure">Exposure &amp; color grade</label>
+                <output id="studioExposureOut">1.05 / +12°</output>
+              </div>
+              <input id="studioExposure" type="range" min="0.4" max="1.8" step="0.02" value="1.05">
+            </div>
+
+            <div>
+              <div class="control-head">
+                <label for="studioEtch">Etch &amp; vignette depth</label>
+                <output id="studioEtchOut">0.55 / 0.40</output>
+              </div>
+              <input id="studioEtch" type="range" min="0" max="1.2" step="0.02" value="0.55">
+            </div>
+          </div>
+
+          <div class="studio-toolbar" style="margin-top:10px;">
+            <button type="button" class="btn active-mode" id="btnStudio25D">2.5D STACK PROJECTION: ON</button>
+            <select id="studioGradeMode" style="max-width:220px;" aria-label="Color grading preset">
+              <option value="cyan" selected>GRADE: CYAN CHRONO (#65ffe4)</option>
+              <option value="amber">GRADE: SOLAR GOLD (#ffe49b)</option>
+              <option value="violet">GRADE: VIOLET PRISM (#a57cff)</option>
+              <option value="emerald">GRADE: EMERALD SENTINEL (#24e5b3)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="glass panel" data-z="1" style="padding:14px;">
+          <div class="eyebrow">PLATE INSPECTOR &amp; RESOLVER TELEMETRY</div>
+          <div id="studioPlateSpec" style="font:11px/1.6 var(--mono);color:var(--ink);"></div>
+          <div class="telemetry-strip" style="margin-top:10px;">
+            <div class="t-cell">
+              <small>RAIL WINDOW</small>
+              <b id="studioWindowMetric">0..0</b>
+            </div>
+            <div class="t-cell">
+              <small>FLOW STAGE</small>
+              <b id="studioFlowMetric">VERIFY</b>
+            </div>
+            <div class="t-cell">
+              <small>STACK SYNC</small>
+              <b id="studioSyncMetric">Z0–Z4 LIVE</b>
+            </div>
+          </div>
+          <p style="margin-top:12px;font-size:12.5px;">
+            Left side of the split wipe displays the raw ungraded plate; right side applies live
+            color/exposure/etch/vignette grading and optional 2.5D acrylic depth extrusion synced
+            to the Z0–Z4 stack.
+          </p>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div class="vrail-head">
+          <span>VIRTUALIZED ASSET RAIL (HORIZONTAL WINDOWED VIEWPORT)</span>
+          <span id="vrailScrollInfo">OFFSET 0px · TOTAL 10 PLATES</span>
+        </div>
+        <div class="vrail-scroller" id="vrailScroller" tabindex="0" aria-label="Virtualized asset rail">
+          <div class="vrail-spacer" id="vrailSpacer"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Depth Stack & Adaptive Quality Governor -->
+<!-- ... existing code ... -->
+<nav class="glass bottomnav" aria-label="Primary navigation">
+  <a href="#platform">Stack</a>
+  <a href="#studio">Studio</a>
+  <a href="#layers">Governor</a>
+  <a href="#console">Log/GLSL</a>
+</nav>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+<!-- ... existing code ... -->
+  if (stageName === 'CUTFIN' || stageName === 'ACCUMULUM' || sourceLayer === 4) {
+    cutfinCommits += 1;
+    const formatted = String(cutfinCommits).padStart(4, '0');
+    $('#telCommits').textContent = formatted;
+    $('#accumulumPill').textContent = `ACCUMULUM ${formatted}`;
+    $('#studioFlowMetric').textContent = stageName;
+    logEvent('CUTFIN', `Commit #${formatted} recorded · flow=${stageName}`, 'gold');
+  } else {
+    $('#studioFlowMetric').textContent = stageName;
+    logEvent('ΔΔ PULSE', `Harmonic pulse dispatched · flow=${stageName}`, 'ok');
+  }
+}
+
+// ============================================================================
+// VIRTUALIZED IMAGE STUDIO VIEWER (Procedural Z0-Z4 + 9:16 Plates + File Load)
+// ============================================================================
+const VRAIL_ITEM_W = 132;
+const VRAIL_GAP = 10;
+const VRAIL_STRIDE = VRAIL_ITEM_W + VRAIL_GAP;
+
+const GRADE_PALETTES = {
+  cyan:    { hue: 175, tint: 'rgba(101, 255, 228, 0.16)', rim: '#65ffe4', label: 'CYAN CHRONO' },
+  amber:   { hue: 42,  tint: 'rgba(255, 228, 155, 0.18)', rim: '#ffe49b', label: 'SOLAR GOLD' },
+  violet:  { hue: 265, tint: 'rgba(165, 124, 255, 0.18)', rim: '#a57cff', label: 'VIOLET PRISM' },
+  emerald: { hue: 158, tint: 'rgba(36, 229, 179, 0.16)',  rim: '#24e5b3', label: 'EMERALD SENTINEL' }
+};
+
+function createProceduralPlate(id, title, ratioLabel, aspect, kind, zBind, accentHex) {
+  const w = aspect < 0.7 ? 540 : 800;
+  const h = Math.round(w / aspect);
+  const off = document.createElement('canvas');
+  off.width = w;
+  off.height = h;
+  const ctx = off.getContext('2d');
+
+  ctx.fillStyle = '#03060c';
+  ctx.fillRect(0, 0, w, h);
+
+  if (kind === 'diorama') {
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#071426');
+    grad.addColorStop(0.55, '#10243e');
+    grad.addColorStop(1, '#050911');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Diorama isometric terraced monoliths
+    for (let i = 0; i < 6; i++) {
+      const bw = w * (0.65 - i * 0.08);
+      const bh = h * 0.08;
+      const bx = (w - bw) * 0.5 + Math.sin(i * 1.1) * 18;
+      const by = h * (0.76 - i * 0.095);
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(94, 161, 255, 0.24)' : 'rgba(101, 255, 228, 0.18)';
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeStyle = accentHex;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(bx, by, bw, bh);
+    }
+  } else if (kind === 'dunes') {
+    const sky = ctx.createLinearGradient(0, 0, 0, h * 0.58);
+    sky.addColorStop(0, '#050712');
+    sky.addColorStop(1, '#2a1b3d');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h * 0.58);
+
+    for (let d = 0; d < 5; d++) {
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let x = 0; x <= w; x += 24) {
+        const y = h * (0.48 + d * 0.11) + Math.sin(x * 0.009 + d * 1.4) * (28 - d * 3);
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fillStyle = `hsla(${32 + d * 8}, 68%, ${18 + d * 6}%, 0.85)`;
+      ctx.fill();
+    }
+  } else if (kind === 'forest') {
+    const dusk = ctx.createLinearGradient(0, 0, 0, h);
+    dusk.addColorStop(0, '#040c14');
+    dusk.addColorStop(0.5, '#0b2229');
+    dusk.addColorStop(1, '#04080c');
+    ctx.fillStyle = dusk;
+    ctx.fillRect(0, 0, w, h);
+
+    // Dusk light shafts & silhouette pines
+    for (let s = 0; s < 5; s++) {
+      ctx.strokeStyle = 'rgba(101, 255, 228, 0.11)';
+      ctx.lineWidth = 22;
+      ctx.beginPath();
+      ctx.moveTo(w * (0.15 + s * 0.18), 0);
+      ctx.lineTo(w * (0.35 + s * 0.15), h);
+      ctx.stroke();
+    }
+    for (let t = 0; t < 26; t++) {
+      const tx = (t / 25) * w;
+      const th = h * (0.25 + ((t * 37) % 19) * 0.015);
+      ctx.fillStyle = 'rgba(3, 8, 12, 0.92)';
+      ctx.beginPath();
+      ctx.moveTo(tx, h);
+      ctx.lineTo(tx + 14, h - th);
+      ctx.lineTo(tx + 28, h);
+      ctx.closePath();
+      ctx.fill();
+    }
+  } else {
+    // Z0-Z4 Acrylic Optical Plate
+    ctx.strokeStyle = 'rgba(101, 255, 228, 0.12)';
+    ctx.lineWidth = 1;
+    const step = 36;
+    for (let x = 0; x <= w; x += step) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+    }
+    for (let y = 0; y <= h; y += step) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = accentHex;
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(24, 24, w - 48, h - 48);
+
+    ctx.beginPath();
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+    const rad = Math.min(w, h) * (0.18 + zBind * 0.045);
+    ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Generate compact thumbnail data URL for virtualized rail
+  const thumbCanvas = document.createElement('canvas');
+  thumbCanvas.width = 120;
+  thumbCanvas.height = 48;
+  const tctx = thumbCanvas.getContext('2d');
+  tctx.drawImage(off, 0, 0, 120, 48);
+
+  return {
+    id,
+    title,
+    ratioLabel,
+    kind,
+    zBind,
+    accentHex,
+    width: w,
+    height: h,
+    source: off,
+    thumbUrl: thumbCanvas.toDataURL('image/png')
+  };
+}
+
+const studioPlates = [
+  createProceduralPlate('z0-sub', 'Z0 Acrylic Substrate', '16:10', 1.6,  'stack',   0, '#5ea1ff'),
+  createProceduralPlate('z1-etch', 'Z1 Accumulated Etch',  '16:10', 1.6,  'stack',   1, '#a57cff'),
+  createProceduralPlate('z2-geom', 'Z2 World / Geometry',  '16:10', 1.6,  'stack',   2, '#65ffe4'),
+  createProceduralPlate('z3-note', 'Z3 CLIFFE / Notes',    '16:10', 1.6,  'stack',   3, '#ff9ce6'),
+  createProceduralPlate('z4-puls', 'Z4 Glyph / Pulse',     '16:10', 1.6,  'stack',   4, '#ffe49b'),
+  createProceduralPlate('dior-916', 'Diorama Strata Plate', '9:16',  9/16, 'diorama', 2, '#65ffe4'),
+  createProceduralPlate('dune-916', 'Dunes Thermal Plate',  '9:16',  9/16, 'dunes',   1, '#ffe49b'),
+  createProceduralPlate('frst-916', 'Forest Dusk Plate',    '9:16',  9/16, 'forest',  3, '#24e5b3'),
+  createProceduralPlate('dior-w',   'Diorama Wide Spec',    '16:9',  16/9, 'diorama', 2, '#5ea1ff'),
+  createProceduralPlate('dune-w',   'Dunes Ridge Spec',     '16:9',  16/9, 'dunes',   1, '#a57cff')
+];
+
+let selectedPlateIdx = 0;
+let studioWipe = 0.5;
+let studioZoom = 1.0;
+let studioPanX = 0;
+let studioPanY = 0;
+let studioExposure = 1.05;
+let studioEtch = 0.55;
+let studio25D = true;
+let studioGradeKey = 'cyan';
+
+const studioCanvas = $('#studioCanvas');
+const studioCtx = studioCanvas ? studioCanvas.getContext('2d') : null;
+const vrailScroller = $('#vrailScroller');
+const vrailSpacer = $('#vrailSpacer');
+
+function updatePlateInspector() {
+  const p = studioPlates[selectedPlateIdx];
+  if (!p) return;
+  $('#studioActiveBadge').textContent = `PLATE · ${p.title.toUpperCase()}`;
+  $('#studioZoomBadge').textContent = `ZOOM ${studioZoom.toFixed(2)}x · WIPE ${Math.round(studioWipe * 100)}%`;
+  $('#studioPlateSpec').innerHTML = `
+    <div><b>ID:</b> ${p.id}</div>
+    <div><b>FORMAT:</b> ${p.ratioLabel} (${p.width}×${p.height}px)</div>
+    <div><b>SOURCE:</b> ${p.kind.toUpperCase()} · Z-BIND Z${p.zBind}</div>
+    <div><b>GRADE:</b> ${GRADE_PALETTES[studioGradeKey].label} · EXP ${studioExposure.toFixed(2)}</div>
+  `;
+}
+
+// Render only the visible slice of assets in the horizontal virtualized rail
+function renderVirtualizedRail() {
+  if (!vrailScroller || !vrailSpacer) return;
+  const totalCount = studioPlates.length;
+  const totalWidth = Math.max(vrailScroller.clientWidth || 300, totalCount * VRAIL_STRIDE + VRAIL_GAP);
+  vrailSpacer.style.width = `${totalWidth}px`;
+
+  const scrollLeft = vrailScroller.scrollLeft;
+  const viewW = vrailScroller.clientWidth || 320;
+  const overscan = 2;
+
+  const startIdx = Math.max(0, Math.floor(scrollLeft / VRAIL_STRIDE) - overscan);
+  const endIdx = Math.min(totalCount - 1, Math.ceil((scrollLeft + viewW) / VRAIL_STRIDE) + overscan);
+
+  vrailSpacer.innerHTML = '';
+  for (let i = startIdx; i <= endIdx; i++) {
+    const plate = studioPlates[i];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `vrail-item${i === selectedPlateIdx ? ' selected' : ''}`;
+    btn.style.left = `${VRAIL_GAP + i * VRAIL_STRIDE}px`;
+    btn.innerHTML = `
+      <img class="vrail-thumb" src="${plate.thumbUrl}" alt="${plate.title}" loading="eager">
+      <div class="vrail-meta">
+        <span class="vrail-title">${plate.title}</span>
+        <span class="vrail-ratio">${plate.ratioLabel}</span>
+      </div>
+    `;
+    btn.addEventListener('click', () => {
+      selectedPlateIdx = i;
+      if (plate.zBind >= 0 && plate.zBind < 5) {
+        layerPulse[plate.zBind] = 0.95;
+      }
+      updatePlateInspector();
+      renderVirtualizedRail();
+      logEvent('STUDIO', `Selected plate [${plate.ratioLabel}] ${plate.title}`, 'ok');
+    });
+    vrailSpacer.appendChild(btn);
+  }
+
+  const visibleCount = endIdx >= startIdx ? (endIdx - startIdx + 1) : 0;
+  $('#studioVirtualStat').textContent = `RENDERED ${visibleCount} / ${totalCount} VISIBLE`;
+  $('#studioWindowMetric').textContent = `${startIdx}..${endIdx}`;
+  $('#vrailScrollInfo').textContent = `OFFSET ${Math.round(scrollLeft)}px · TOTAL ${totalCount} PLATES`;
+}
+
+// Draw Virtualized Viewport with Pan/Zoom, Split Before/After Wipe & 2.5D Acrylic Projection
+function renderStudioViewport(elapsed) {
+  if (!studioCtx || !studioCanvas) return;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const cw = Math.max(240, studioCanvas.clientWidth || 400);
+  const ch = Math.max(220, studioCanvas.clientHeight || 340);
+  if (studioCanvas.width !== Math.floor(cw * dpr) || studioCanvas.height !== Math.floor(ch * dpr)) {
+    studioCanvas.width = Math.floor(cw * dpr);
+    studioCanvas.height = Math.floor(ch * dpr);
+  }
+
+  const plate = studioPlates[selectedPlateIdx];
+  const palette = GRADE_PALETTES[studioGradeKey] || GRADE_PALETTES.cyan;
+
+  studioCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  studioCtx.fillStyle = '#020409';
+  studioCtx.fillRect(0, 0, cw, ch);
+
+  if (!plate || !plate.source) return;
+
+  // Fit plate cleanly within viewport then apply user pan & zoom
+  const pad = 28;
+  const baseScale = Math.min((cw - pad * 2) / plate.width, (ch - pad * 2) / plate.height);
+  const drawW = plate.width * baseScale * studioZoom;
+  const drawH = plate.height * baseScale * studioZoom;
+  const x0 = cw * 0.5 + studioPanX - drawW * 0.5;
+  const y0 = ch * 0.5 + studioPanY - drawH * 0.5;
+
+  // Optional 2.5D Acrylic Depth Extrusion Slices behind the active plate
+  if (studio25D) {
+    const slices = 4;
+    for (let s = slices; s >= 1; s--) {
+      const depthShiftX = (yaw * 18 + Math.sin(elapsed * 1.4 + s) * 3) * s * 0.35;
+      const depthShiftY = (pitch * 14 - s * 4.5);
+      studioCtx.save();
+      studioCtx.globalAlpha = 0.14 + (studioEtch * 0.12);
+      studioCtx.drawImage(plate.source, x0 + depthShiftX, y0 + depthShiftY, drawW, drawH);
+      studioCtx.strokeStyle = palette.rim;
+      studioCtx.lineWidth = 1;
+      studioCtx.strokeRect(x0 + depthShiftX, y0 + depthShiftY, drawW, drawH);
+      studioCtx.restore();
+    }
+  }
+
+  // BEFORE (Left of split line) — Raw ungraded plate
+  const splitX = cw * studioWipe;
+  studioCtx.save();
+  studioCtx.beginPath();
+  studioCtx.rect(0, 0, splitX, ch);
+  studioCtx.clip();
+  studioCtx.drawImage(plate.source, x0, y0, drawW, drawH);
+  studioCtx.restore();
+
+  // AFTER (Right of split line) — Graded + Etch + Vignette
+  studioCtx.save();
+  studioCtx.beginPath();
+  studioCtx.rect(splitX, 0, cw - splitX, ch);
+  studioCtx.clip();
+  studioCtx.filter = `brightness(${studioExposure.toFixed(2)}) contrast(${(0.95 + studioEtch * 0.25).toFixed(2)}) hue-rotate(${Math.round((palette.hue - 175) * 0.6)}deg)`;
+  studioCtx.drawImage(plate.source, x0, y0, drawW, drawH);
+  studioCtx.filter = 'none';
+
+  // Color tint & etched scan overlay
+  studioCtx.fillStyle = palette.tint;
+  studioCtx.fillRect(x0, y0, drawW, drawH);
+
+  if (studioEtch > 0.02) {
+    studioCtx.strokeStyle = palette.rim;
+    studioCtx.globalAlpha = Math.min(0.45, studioEtch * 0.32);
+    studioCtx.lineWidth = 1;
+    const gridSpacing = Math.max(18, 36 * studioZoom);
+    for (let gx = x0; gx <= x0 + drawW; gx += gridSpacing) {
+      studioCtx.beginPath();
+      studioCtx.moveTo(gx, y0);
+      studioCtx.lineTo(gx, y0 + drawH);
+      studioCtx.stroke();
+    }
+    studioCtx.globalAlpha = 1;
+  }
+
+  // Vignette pass over graded half
+  const vig = studioCtx.createRadialGradient(
+    cw * 0.5 + studioPanX, ch * 0.5 + studioPanY, Math.min(drawW, drawH) * 0.2,
+    cw * 0.5 + studioPanX, ch * 0.5 + studioPanY, Math.max(drawW, drawH) * 0.72
+  );
+  vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+  vig.addColorStop(1, `rgba(0, 0, 0, ${Math.min(0.78, studioEtch * 0.65).toFixed(2)})`);
+  studioCtx.fillStyle = vig;
+  studioCtx.fillRect(0, 0, cw, ch);
+  studioCtx.restore();
+
+  // Plate border & Split Wipe Divider Handle
+  studioCtx.strokeStyle = palette.rim;
+  studioCtx.lineWidth = 1.5;
+  studioCtx.strokeRect(x0, y0, drawW, drawH);
+
+  studioCtx.strokeStyle = '#ffe49b';
+  studioCtx.lineWidth = 2;
+  studioCtx.beginPath();
+  studioCtx.moveTo(splitX, 0);
+  studioCtx.lineTo(splitX, ch);
+  studioCtx.stroke();
+
+  const handleY = ch * 0.5;
+  studioCtx.fillStyle = '#040812';
+  studioCtx.strokeStyle = '#ffe49b';
+  studioCtx.lineWidth = 2;
+  studioCtx.beginPath();
+  studioCtx.arc(splitX, handleY, 13, 0, Math.PI * 2);
+  studioCtx.fill();
+  studioCtx.stroke();
+
+  studioCtx.fillStyle = '#ffe49b';
+  studioCtx.font = 'bold 10px monospace';
+  studioCtx.textAlign = 'center';
+  studioCtx.textBaseline = 'middle';
+  studioCtx.fillText('⇄', splitX, handleY);
+}
+
+// Add User-Loaded Image Files into Virtualized Studio Rail
+function ingestUserImageFiles(fileList) {
+  const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/'));
+  if (!files.length) return;
+
+  files.forEach((file) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const off = document.createElement('canvas');
+      off.width = img.naturalWidth || 640;
+      off.height = img.naturalHeight || 480;
+      const ctx = off.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+
+      const thumbCanvas = document.createElement('canvas');
+      thumbCanvas.width = 120;
+      thumbCanvas.height = 48;
+      thumbCanvas.getContext('2d').drawImage(off, 0, 0, 120, 48);
+
+      const ratio = (off.width / Math.max(1, off.height)).toFixed(2);
+      studioPlates.unshift({
+        id: `usr-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+        title: file.name,
+        ratioLabel: `${ratio}:1`,
+        kind: 'imported',
+        zBind: 2,
+        accentHex: '#65ffe4',
+        width: off.width,
+        height: off.height,
+        source: off,
+        thumbUrl: thumbCanvas.toDataURL('image/png')
+      });
+      URL.revokeObjectURL(url);
+      selectedPlateIdx = 0;
+      updatePlateInspector();
+      renderVirtualizedRail();
+      logEvent('STUDIO', `Imported local plate "${file.name}" (${off.width}×${off.height})`, 'gold');
+    };
+    img.src = url;
+  });
+}
+
+// Studio Viewport Pointer Pan & Wipe Dragging
+let studioDragMode = null; // 'wipe' | 'pan' | null
+let sLastX = 0;
+let sLastY = 0;
+
+if (studioCanvas) {
+  studioCanvas.addEventListener('pointerdown', (e) => {
+    const rect = studioCanvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    const splitX = rect.width * studioWipe;
+    const nearWipe = Math.abs(px - splitX) < 18 && Math.abs(py - rect.height * 0.5) < 42;
+    studioDragMode = nearWipe ? 'wipe' : 'pan';
+    sLastX = e.clientX;
+    sLastY = e.clientY;
+    studioCanvas.setPointerCapture(e.pointerId);
+  });
+
+  studioCanvas.addEventListener('pointermove', (e) => {
+    if (!studioDragMode) return;
+    const rect = studioCanvas.getBoundingClientRect();
+    const dx = e.clientX - sLastX;
+    const dy = e.clientY - sLastY;
+    sLastX = e.clientX;
+    sLastY = e.clientY;
+
+    if (studioDragMode === 'wipe') {
+      studioWipe = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+      $('#studioWipe').value = String(Math.round(studioWipe * 100));
+      $('#studioWipeOut').textContent = `${Math.round(studioWipe * 100)}%`;
+      updatePlateInspector();
+    } else if (studioDragMode === 'pan') {
+      studioPanX += dx;
+      studioPanY += dy;
+    }
+  });
+
+  studioCanvas.addEventListener('pointerup', () => {
+    studioDragMode = null;
+  });
+
+  studioCanvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    studioZoom = Math.max(0.5, Math.min(3.5, studioZoom - e.deltaY * 0.0012));
+    $('#studioZoom').value = studioZoom.toFixed(2);
+    $('#studioZoomOut').textContent = `${studioZoom.toFixed(2)}x`;
+    updatePlateInspector();
+  }, { passive: false });
+}
+
+// Studio Controls Wiring
+$('#studioWipe')?.addEventListener('input', (e) => {
+  studioWipe = Number(e.target.value) / 100;
+  $('#studioWipeOut').textContent = `${e.target.value}%`;
+  updatePlateInspector();
+});
+
+$('#studioZoom')?.addEventListener('input', (e) => {
+  studioZoom = Number(e.target.value);
+  $('#studioZoomOut').textContent = `${studioZoom.toFixed(2)}x`;
+  updatePlateInspector();
+});
+
+$('#studioExposure')?.addEventListener('input', (e) => {
+  studioExposure = Number(e.target.value);
+  $('#studioExposureOut').textContent = `${studioExposure.toFixed(2)} / +${Math.round((studioExposure - 1) * 45)}°`;
+  updatePlateInspector();
+});
+
+$('#studioEtch')?.addEventListener('input', (e) => {
+  studioEtch = Number(e.target.value);
+  $('#studioEtchOut').textContent = `${studioEtch.toFixed(2)} / ${(studioEtch * 0.72).toFixed(2)}`;
+});
+
+$('#btnStudio25D')?.addEventListener('click', (e) => {
+  studio25D = !studio25D;
+  e.currentTarget.textContent = `2.5D STACK PROJECTION: ${studio25D ? 'ON' : 'OFF'}`;
+  e.currentTarget.classList.toggle('active-mode', studio25D);
+});
+
+$('#studioGradeMode')?.addEventListener('change', (e) => {
+  studioGradeKey = e.target.value;
+  updatePlateInspector();
+  logEvent('STUDIO', `Color grade set to ${GRADE_PALETTES[studioGradeKey].label}`, 'ok');
+});
+
+$('#btnStudioResetView')?.addEventListener('click', () => {
+  studioZoom = 1.0;
+  studioPanX = 0;
+  studioPanY = 0;
+  studioWipe = 0.5;
+  $('#studioZoom').value = '1.00';
+  $('#studioZoomOut').textContent = '1.00x';
+  $('#studioWipe').value = '50';
+  $('#studioWipeOut').textContent = '50%';
+  updatePlateInspector();
+  logEvent('STUDIO', 'Reset viewport pan, zoom, and split wipe', 'ok');
+});
+
+$('#btnStudioCommit')?.addEventListener('click', () => {
+  const plate = studioPlates[selectedPlateIdx];
+  flowIndex = FLOW_STAGES.indexOf('CUTFIN');
+  renderFlowStrip();
+  triggerDeltaPulse(plate ? plate.zBind : 2);
+  logEvent('CUTFIN', `Committed plate "${plate ? plate.title : 'PLATE'}" to resolver accumulum`, 'gold');
+});
+
+$('#studioFileInput')?.addEventListener('change', (e) => {
+  ingestUserImageFiles(e.target.files);
+  e.target.value = '';
+});
+
+const dropzone = $('#studioDropzone');
+if (dropzone) {
+  ['dragenter', 'dragover'].forEach((evt) => {
+    dropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+  });
+  ['dragleave', 'drop'].forEach((evt) => {
+    dropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+    });
+  });
+  dropzone.addEventListener('drop', (e) => {
+    ingestUserImageFiles(e.dataTransfer?.files);
+  });
+}
+
+vrailScroller?.addEventListener('scroll', renderVirtualizedRail, { passive: true });
+addEventListener('resize', renderVirtualizedRail);
+
+// Boot Initialization
+$('#panels').textContent = String(document.querySelectorAll('.glass').length);
+renderFlowStrip();
+updatePlateInspector();
+renderVirtualizedRail();
+applyQuality(activeTier);
+resizeRenderer();
+logEvent('BOOT', 'ETCH.VISUAL Acrylic Stack Projector & Resolver Arena online (#000000)', 'ok');
+<!-- ... existing code ... -->
+  if (renderer) {
+    renderer.render(scene, camera);
+  }
+
+  renderStudioViewport(elapsed);
+
+  // FPS & Auto Quality Governor
+<!-- ... existing code ... -->

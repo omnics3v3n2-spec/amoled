@@ -23,6 +23,26 @@ data class IsmpRoute(
 object SurfaceRegistry {
     val SURFACES = listOf(
         RegisteredSurface(
+            id = "tacholo",
+            category = "AMOLED OPTION",
+            title = "TACHOLO // Emit · Scan · Projector",
+            tier = "P0",
+            ismpPeer = "-> etch.engine",
+            nicheGlyph = "AMOLED:0x00 | LASER:Z-SLICE",
+            contract = "Volumetric emitter cone, tomographic laser sweep, Z0-Z4 virtual acrylic stack and persistent Z1 etch canvas in WebView.",
+            hiddenLink = "tacholo_projector.html"
+        ),
+        RegisteredSurface(
+            id = "phoneedge",
+            category = "AMOLED OPTION",
+            title = "ADOnAI // Phone.Edge Safe Sensor",
+            tier = "P0",
+            ismpPeer = "-> ForgeMonitor",
+            nicheGlyph = "SENSOR:SAFE | PULSE:<=2.5Hz",
+            contract = "Safe-sensor emit-scan membrane, opt-in ephemeral sensor buffers, TrustGate guardrails and #000000 AMOLED substrate.",
+            hiddenLink = "phone_edge.html"
+        ),
+        RegisteredSurface(
             id = "autosui",
             category = "GAME / SIM",
             title = "AUTOSUI Arena + Assembly",
@@ -70,9 +90,9 @@ object SurfaceRegistry {
             hiddenLink = "AUTOSUI rendering mode"
         ),
         RegisteredSurface(
-            id = "phoneedge",
+            id = "phoneedge_native",
             category = "EDGE / SENSOR",
-            title = "PHONE.EDGE",
+            title = "PHONE.EDGE (Native)",
             tier = "P0",
             ismpPeer = "-> ForgeMonitor",
             nicheGlyph = "OPT-IN:OFF | VOLATILE:CLEAN",
